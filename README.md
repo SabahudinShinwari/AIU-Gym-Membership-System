@@ -1,4 +1,4 @@
-# AIU Gym Membership System — 3.0 portfolio preview
+# AIU Gym Membership System — 3.1 portfolio preview
 
 Independent student software project inspired by Albukhary International University's gym registration workflow. **Not an official university service.** No real payments, personal documents, or real student information should be used. University branding is subject to permission before public release.
 
@@ -12,11 +12,11 @@ Independent student software project inspired by Albukhary International Univers
 ## Architecture
 ```mermaid
 flowchart TD
-  Browser[Browser / Django templates] --> Django[Django views and role checks]
-  Django --> DB[(SQLite locally / PostgreSQL in cloud)]
-  Django --> QR[QR and ReportLab PDF]
-  Django --> Assistant[Own-account status endpoint]
-  DB --> Receipt[Private receipt binary fields]
+    Browser["Browser / Django Templates"] --> Django["Django Views and Role Checks"]
+    Django --> DB[("SQLite Local / PostgreSQL Cloud")]
+    Django --> QR["QR Verification and PDF Generation"]
+    Django --> Assistant["Gym Assistant"]
+    DB --> Receipt["Private Payment Receipts"]
 ```
 Receipts are stored as binary fields in the database with a 2 MB limit, not in the web server filesystem. Receipt downloads are authorized server-side. Signature checks are not malware scanning; use harmless demo files only. Do not publish staff or admin credentials.
 
@@ -47,4 +47,7 @@ Set private environment variables in Vercel: SECRET_KEY (new), DATABASE_URL (Neo
 Docs: https://vercel.com/changelog/zero-configuration-django-support ; https://vercel.com/docs/functions/runtimes/python ; https://neon.com/docs/introduction
 
 ## Verification status
-Version 2.2 passed 35 tests and the core workflow in local manual testing. Version 3.0 changes require a fresh local test run, browser verification in both themes and mobile, and cloud smoke tests. A true generative AI assistant, public deployment, upload abuse controls, and university logo permission are not yet completed. Do not claim production readiness.
+
+Version 3.1 passed all 38 automated tests locally. The core membership workflow was manually tested, including payment rejection, resubmission, Finance approval, Student Affairs review, student corrections, membership activation and PDF generation.
+
+Cloud deployment, mobile verification, live QR verification, upload abuse protection and university branding permission remain pending. The Gym Assistant is rule-based, not generative AI. This project is not an official university service or a production-certified system.
