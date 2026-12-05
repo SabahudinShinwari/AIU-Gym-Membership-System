@@ -1,0 +1,150 @@
+{% extends 'gym/student_base.html' %}
+{% load static %}
+{% block title %}Dashboard | AIU Gym Membership System{% endblock %}
+{% block page_content %}
+<section class="dash-hero">
+    <div class="dash-hero-text">
+        <div class="eyebrow">Student portal</div>
+        <h1>Good to see you, {{ request.user.first_name|default:request.user.username }}</h1>
+        <p>Keep your membership, application, and payments in one place.</p>
+    </div>
+    <div class="dash-stats">
+        <div class="stat-chip">
+            <span class="stat-label">Application</span>
+            <span class="stat-value">{% if application %}{{ application.get_status_display }}{% else %}Not started{% endif %}</span>
+        </div>
+        <div class="stat-chip">
+            <span class="stat-label">Payment</span>
+            <span class="stat-value">{% if payment %}{{ payment.get_status_display }}{% else %}—{% endif %}</span>
+        </div>
+        <div class="stat-chip stat-chip-highlight{% if membership.status == 'ACTIVE' %} stat-chip-active{% endif %}">
+            <span class="stat-label">Membership</span>
+            <span class="stat-value">{% if membership %}{{ membership.get_status_display }}{% else %}None{% endif %}</span>
+        </div>
+    </div>
+</section>
+{% include "gym/membership_progress.html" %}
+<section class="card profile-summary">
+    <div class="eyebrow">Student Information</div>
+    {% if student_profile %}
+        <div class="detail-list">
+            <div><dt>Full Name</dt><dd>{{ student_profile.full_name }}</dd></div>
+            <div><dt>Student ID</dt><dd>{{ student_profile.student_id }}</dd></div>
+            <div><dt>University Email</dt><dd>{{ request.user.email }}</dd></div>
+        </div>
+    {% else %}
+        <p>Student profile information is not available.</p>
+    {% endif %}
+</section>
+<div class="dashboard-grid">
+    <section class="card status-card{% if application.status == 'APPROVED' %} approved{% elif application.status == 'FINANCE_REJECTED' or application.status == 'REJECTED' %} rejected{% endif %}">
+        <div class="eyebrow">Application</div>
+        <h2>Application Status</h2>
+        {% if not application %}
+            <p>Start your gym membership application to access the facilities.</p>
+            <a class="button" href="{% url 'apply_membership' %}">Apply Now</a>
+        {% elif application.status == 'STUDENT_CORRECTION_REQUIRED' %}
+            <h3>Application Correction Required</h3>
+            <p>Please update your application information and resubmit.</p>
+            <span class="badge badge-review">Student Correction Required</span>
+            <div class="actions"><a class="button" href="{% url 'edit_membership_application' %}">Edit Application</a></div>
+        {% elif application.status == 'SA_REJECTED_PENDING_FINANCE' %}
+            <h3>Application Review Pending</h3>
+            <p>Your application was rejected by Student Affairs. Finance Department is reviewing the payment process.</p>
+            <span class="badge badge-rejected">Pending Finance Review</span>
+            <p>No additional payment is required.</p>
+        {% elif application.status == 'SA_REVIEW' %}
+            <h3>Student Affairs Review</h3>
+            <p>Your application is being reviewed by Student Affairs.</p>
+            <span class="badge badge-review">Student Affairs Review</span>
+        {% elif application.status == 'FINANCE_REVIEW' %}
+            <h3>Finance Review</h3>
+            <p>Your application and payment are being reviewed by Finance.</p>
+            <span class="badge badge-review">Finance Review</span>
+        {% elif payment and payment.status == 'PENDING' %}
+            <h3>Payment Pending</h3>
+            <p>Your payment is waiting for Finance approval.</p>
+            <span class="badge badge-pending">Payment Pending</span>
+            <div class="actions"><a class="button" href="{% url 'payment_status' %}">View Payment Status</a></div>
+        {% elif application.status == 'APPROVED' %}
+            <h3>Application Approved</h3>
+            {% if membership and membership.status == 'EXPIRED' %}
+                <p>Your application was approved, but your gym membership has expired.</p>
+                <span class="badge badge-rejected">Membership Expired</span>
+            {% else %}
+                <p>Your application has been approved and your gym membership is active.</p>
+                <span class="badge badge-approved">Approved</span>
+            {% endif %}
+        {% elif application.status == 'PENDING_PAYMENT' %}
+            <h3>Payment Required</h3>
+            <p>Complete your demo payment to send the application to Finance.</p>
+            <span class="badge badge-pending">Pending Payment</span>
+            <div class="actions"><a class="button" href="{% url 'make_payment' %}">Make Payment</a></div>
+        {% elif application.status == 'FINANCE_REJECTED' or payment and payment.status == 'REJECTED' %}
+            <h3>Payment Rejected</h3>
+            <p>Submit a new demo payment to continue.</p>
+            <span class="badge badge-rejected">Rejected</span>
+            <div class="actions"><a class="button button-danger" href="{% url 'make_payment' %}">Resubmit Payment</a></div>
+        {% elif application.status == 'REJECTED' %}
+            <h3>Membership Application Rejected</h3>
+            <p>Your application was not approved.</p>
+            <span class="badge badge-rejected">Rejected</span>
+        {% else %}
+            <h3>{{ application.get_status_display }}</h3>
+            <p>Review your application status for the latest update.</p>
+        {% endif %}
+        {% if application %}<div class="actions"><a class="button button-secondary" href="{% url 'application_status' %}">View Application</a></div>{% endif %}
+    </section>
+    {% if payment %}
+        <section class="card status-card{% if payment.status == 'APPROVED' %} approved{% elif payment.status == 'REJECTED' %} rejected{% endif %}">
+            <div class="eyebrow">Payment</div>
+            <h2>Payment Status</h2>
+            <div class="detail-list">
+                <div><dt>Status</dt><dd><span class="badge {% if payment.status == 'APPROVED' %}badge-approved{% elif payment.status == 'REJECTED' %}badge-rejected{% else %}badge-pending{% endif %}">{{ payment.get_status_display }}</span></dd></div>
+                <div><dt>Amount</dt><dd>RM {{ payment.amount }}</dd></div>
+                <div class="transaction-v3"><dt>Transaction Reference</dt><dd>{{ payment.transaction_reference }}</dd></div>
+            </div>
+            <div class="actions"><a class="button button-secondary" href="{% url 'payment_status' %}">View Payment Status</a></div>
+        </section>
+    {% endif %}
+    {% if application.status == 'APPROVED' and membership %}
+        <section id="gym-membership-card" class="card membership-card dashboard-membership">
+            <div class="eyebrow">Membership</div>
+            <h2>AIU Gym Membership Card</h2>
+            {% if membership.status == 'ACTIVE' %}
+                <p>Your gym membership is active.</p>
+                <div class="card-controls-v31">
+                <details class="card-view-toggle card-view-v3"><summary class="button button-secondary">View Card</summary><div class="digital-card">
+                                <div class="digital-card-content">
+                                    <div class="digital-brand-v31">
+                                        <img class="digital-logo-v31" src="{% static 'gym/images/AIU-Official-Logo-01.png' %}" alt="University logo" width="48" height="48">
+                                        <div class="digital-brand-text-v31">
+                                            <p class="digital-university">Albukhary International University</p>
+                                            <h3>AIU Gym Membership Card</h3>
+                                        </div>
+                                    </div>
+                                    <div class="detail-list">
+                                        <div><dt>Full Name</dt><dd>{{ student_profile.full_name|default:'Not available' }}</dd></div>
+                                        <div><dt>Student ID</dt><dd>{{ student_profile.student_id|default:'Not available' }}</dd></div>
+                                        <div><dt>University Email</dt><dd>{{ request.user.email }}</dd></div>
+                                        <div><dt>Membership Number</dt><dd>{{ membership.membership_number }}</dd></div>
+                                        <div><dt>Membership Type</dt><dd>{{ application.get_membership_type_display }}</dd></div>
+                                        <div><dt>Status</dt><dd><span class="badge badge-active">{{ membership.get_status_display }}</span></dd></div>
+                                        <div><dt>Start Date</dt><dd>{{ membership.start_date }}</dd></div>
+                                        <div><dt>End Date</dt><dd>{{ membership.end_date }}</dd></div>
+                                    </div>
+                                </div>
+                                {% if qr_code %}<img class="membership-qr" src="{{ qr_code }}" alt="QR code for {{ membership.membership_number }}">{% endif %}
+                            </div>
+                            <div class="actions"><a class="button button-secondary" href="{% url 'membership_details' %}">View Membership Details</a></div></details>
+                <a class="button card-download-v3" href="{% url 'download_membership_card_pdf' %}">Download Card (PDF)</a>
+                </div>
+            {% else %}
+                <p>Your gym membership expired on {{ membership.end_date }}.</p>
+                <p><span class="badge badge-rejected">{{ membership.get_status_display }}</span></p>
+                <div class="actions"><a class="button button-secondary" href="{% url 'membership_details' %}">View Membership Details</a></div>
+            {% endif %}
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

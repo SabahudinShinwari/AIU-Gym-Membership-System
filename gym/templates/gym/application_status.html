@@ -1,0 +1,63 @@
+{% extends 'gym/student_base.html' %}
+{% block title %}Application Status | AIU Gym Membership System{% endblock %}
+{% block page_content %}
+<div class="page-heading"><div class="eyebrow">Application centre</div><h1>Application Status</h1><p>Track your membership application.</p></div>
+{% include "gym/membership_progress.html" %}
+<section class="card profile-summary">
+    <div class="eyebrow">Student Information</div>
+    {% if student_profile %}
+        <div class="detail-list">
+            <div><dt>Full Name</dt><dd>{{ student_profile.full_name }}</dd></div>
+            <div><dt>Student ID</dt><dd>{{ student_profile.student_id }}</dd></div>
+            <div><dt>University Email</dt><dd>{{ request.user.email }}</dd></div>
+        </div>
+    {% else %}
+        <p>Student profile information is not available.</p>
+    {% endif %}
+</section>
+<section class="card">
+
+    {% if application %}
+        <h2>{{ application.get_status_display }}</h2>
+        <div class="detail-list">
+            <div><dt>Student</dt><dd>{{ application.student.first_name|default:application.student.username }}</dd></div>
+            <div><dt>Membership Type</dt><dd>{{ application.get_membership_type_display }}</dd></div>
+            <div><dt>Application Date</dt><dd>{{ application.application_date }}</dd></div>
+            <div><dt>Status</dt><dd><span class="badge {% if application.status == 'REJECTED' or payment.status == 'REJECTED' or application.status == 'SA_REJECTED_PENDING_FINANCE' %}badge-rejected{% elif application.status == 'APPROVED' %}badge-approved{% elif application.status == 'PENDING_PAYMENT' %}badge-pending{% else %}badge-review{% endif %}">{% if application.status == 'REJECTED' or payment.status == 'REJECTED' %}REJECTED{% else %}{{ application.get_status_display }}{% endif %}</span></dd></div>
+        </div>
+        {% if application.rejection_reason and application.status != 'APPROVED' and application.status != 'SA_REVIEW' %}
+            <p><strong>Rejection Reason:</strong> {{ application.rejection_reason }}</p>
+        {% endif %}
+        {% if payment.status == 'REJECTED' and payment.rejection_reason %}
+            <p><strong>Finance Rejection Reason:</strong> {{ payment.rejection_reason }}</p>
+        {% endif %}
+        {% if payment.status == 'REJECTED' %}
+            <p><strong>Rejected By:</strong> Finance Department</p>
+        {% elif application.status == 'SA_REJECTED_PENDING_FINANCE' %}
+            <p><strong>Status:</strong> Rejected by Student Affairs Department</p>
+            <p><strong>Next Step:</strong> Finance Department will review the payment process.</p>
+        {% elif application.status == 'STUDENT_CORRECTION_REQUIRED' %}
+            <p>Your application needs correction before Student Affairs review. Your approved payment remains valid; no additional payment is required.</p>
+            <p><a class="button" href="{% url 'edit_membership_application' %}">Edit Application</a></p>
+        {% elif application.status == 'REJECTED' %}
+            <p><strong>Rejected By:</strong> Student Affairs Department</p>
+        {% endif %}
+        {% if application.status == 'SA_REVIEW' and application.corrected_full_name %}
+            <h3>Submitted corrections (awaiting approval)</h3><p>Full name: {{ application.corrected_full_name }}<br>Student ID: {{ application.corrected_student_id }}</p>
+        {% endif %}
+        {% if application.status == 'PENDING_PAYMENT' and not payment or payment.status == 'REJECTED' %}
+            <p><a class="button payment-next-v3" href="{% url 'make_payment' %}">{% if payment.status == 'REJECTED' %}Resubmit Payment{% else %}Proceed to Payment{% endif %} <span aria-hidden="true">→</span></a></p>
+        {% elif application.status == 'APPROVED' and membership %}
+            <h2>Membership Approved</h2>
+            <div class="detail-list"><div><dt>Membership Number</dt><dd>{{ membership.membership_number }}</dd></div><div><dt>Start Date</dt><dd>{{ membership.start_date }}</dd></div><div><dt>End Date</dt><dd>{{ membership.end_date }}</dd></div><div><dt>Status</dt><dd><span class="badge {% if membership.status == 'ACTIVE' %}badge-active{% else %}badge-rejected{% endif %}">{{ membership.get_status_display }}</span></dd></div></div>
+        {% elif application.status == 'REJECTED' %}
+            <h2>Membership Application Rejected</h2>
+        {% endif %}
+    {% else %}
+        <h2>No membership application found</h2>
+        <p>You have not submitted a membership application yet.</p>
+    {% endif %}
+
+    <p class="actions"><a class="button button-secondary" href="{% url 'dashboard' %}">Back to Dashboard</a></p>
+</section>
+{% endblock %}

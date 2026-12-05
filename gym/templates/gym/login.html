@@ -1,0 +1,20 @@
+{% extends 'gym/base.html' %}
+{% load static %}
+{% block title %}Log in | AIU Gym Membership System{% endblock %}
+{% block content %}
+<div class="auth-layout">
+    <section class="card auth-card">
+        <div class="brand-lockup auth-brand-v31"><img class="auth-university-logo" src="{% static 'gym/images/AIU-Official-Logo-01.png' %}" alt="University logo" width="64" height="64"><div class="auth-university-name">Albukhary International University</div><div class="eyebrow">Gym Membership Portal</div></div>
+        <div class="page-heading"><h1>Welcome back</h1><p>Sign in to manage your university gym membership.</p></div>
+
+        <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.as_p }}
+        <button type="submit">Login</button>
+        </form>
+
+        <p>New to the gym? <a href="{% url 'register' %}">Create an account</a></p>
+    </section>
+</div>
+{% endblock %}

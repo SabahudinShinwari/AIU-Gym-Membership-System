@@ -1,0 +1,80 @@
+{% extends 'gym/base.html' %}
+{% block title %}Payment Review | AIU Gym Membership System{% endblock %}
+{% block content %}
+<div class="page-heading"><div class="eyebrow">Finance review</div><h1>Payment Review</h1></div>
+<section class="card staff-review">
+
+
+
+    <h2>Student Information</h2>
+    {% if student_profile %}
+        <dl class="detail-list">
+            <div><dt>Full Name</dt><dd>{{ student_profile.full_name }}</dd></div>
+            <div><dt>Student ID</dt><dd>{{ student_profile.student_id }}</dd></div>
+            <div><dt>University Email</dt><dd>{{ payment.application.student.email }}</dd></div>
+        </dl>
+    {% else %}
+        <p>Student profile information is not available.</p>
+    {% endif %}
+
+    <dl class="detail-list">
+        <div><dt>Student</dt><dd>{{ payment.application.student.first_name|default:payment.application.student.username }}</dd></div>
+        <div><dt>Membership Type</dt><dd>{{ payment.application.get_membership_type_display }}</dd></div>
+        <div><dt>Amount</dt><dd>RM {{ payment.amount }}</dd></div>
+        <div><dt>Payment Method</dt><dd>{{ payment.get_payment_method_display }}</dd></div>
+        <div><dt>Transaction Reference</dt><dd>{{ payment.transaction_reference }}</dd></div>
+        <div><dt>Payment Date</dt><dd>{{ payment.payment_date }}</dd></div>
+        <div><dt>Payment Status</dt><dd>{{ payment.get_status_display }}</dd></div>
+    </dl>
+
+    <section class="receipt-review">
+        <h2>Payment evidence</h2>
+        {% if payment.receipt_type %}<p>Download and review the submitted sample receipt before making a decision.</p><a class="button button-secondary" href="{% url 'receipt_download' payment.id %}">Download submitted receipt</a>{% else %}<p>No receipt attached to this payment.</p>{% endif %}
+    </section>
+    {% if is_sa_rejection_handoff %}
+        <section>
+            <h2>Finance Decision Required</h2>
+            <p><strong>Rejected by:</strong> Student Affairs Department</p>
+            <p><strong>Reason:</strong> {{ payment.application.rejection_reason }}</p>
+            <p><strong>Payment:</strong> Already Approved</p>
+            <p><strong>Current Owner:</strong> Finance Department</p>
+            <form class="review-form" method="post" action="{% url 'finance_return_to_student' payment.application.id %}">
+                {% csrf_token %}
+                <button type="submit" onclick="return confirm('Return this application to the student for correction?');">Return to Student</button>
+            </form>
+            <form class="review-form" method="post" action="{% url 'finance_send_to_sa_review' payment.application.id %}">
+                {% csrf_token %}
+                <button type="submit" onclick="return confirm('Send this application back to Student Affairs for review?');">Send Back to Student Affairs</button>
+            </form>
+        </section>
+    {% endif %}
+
+    {% if payment.application.status == 'STUDENT_CORRECTION_REQUIRED' %}
+        <section>
+            <h2>Student Correction Required</h2>
+            <p>Student must update application information.</p>
+            <p><strong>Payment:</strong> Remains Approved</p>
+        </section>
+    {% endif %}
+
+    {% if payment.rejection_reason %}
+        <p><strong>Rejection Reason:</strong> {{ payment.rejection_reason }}</p>
+    {% endif %}
+
+    {% if payment.status == 'PENDING' %}
+        <form class="review-form" method="post" action="{% url 'finance_payment_action' payment.id 'approve' %}">
+            {% csrf_token %}
+            <button type="submit" onclick="return confirm('Approve this payment?');">Approve Payment</button>
+        </form>
+        <form class="review-form" method="post" action="{% url 'finance_payment_action' payment.id 'reject' %}">
+            {% csrf_token %}
+            <label for="rejection-reason">Reason for rejection</label>
+            <textarea id="rejection-reason" name="rejection_reason" rows="3" required></textarea>
+            <button class="button-danger" type="submit" onclick="return confirm('Reject this payment?');">Reject Payment</button>
+        </form>
+    {% endif %}
+
+    <div class="actions"><a href="{% url 'finance_dashboard' %}">Back to Finance Dashboard</a></div>
+</section>
+
+{% endblock %}

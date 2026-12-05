@@ -1,0 +1,42 @@
+{% extends 'gym/student_base.html' %}
+{% block title %}Payment Status | AIU Gym Membership System{% endblock %}
+{% block page_content %}
+<div class="page-heading"><div class="eyebrow">Payments</div><h1>Payment Status</h1><p>Review your demo payment details.</p></div>
+{% include "gym/membership_progress.html" %}
+<section class="card">
+
+    {% if payment %}
+        <div class="detail-list"><div><dt>Student</dt><dd>{{ request.user.first_name|default:request.user.username }}</dd></div><div><dt>Membership Type</dt><dd>{{ application.get_membership_type_display }}</dd></div><div><dt>Amount</dt><dd>RM {{ payment.amount }}</dd></div><div><dt>Payment Method</dt><dd>{{ payment.get_payment_method_display }}</dd></div><div><dt>Transaction Reference</dt><dd>{{ payment.transaction_reference }}</dd></div><div><dt>Payment Date</dt><dd>{{ payment.payment_date }}</dd></div></div>
+        <p><strong>Payment Status:</strong> <span class="badge {% if payment.status == 'APPROVED' %}badge-approved{% elif payment.status == 'REJECTED' %}badge-rejected{% else %}badge-pending{% endif %}">{% if payment.status == 'REJECTED' %}REJECTED{% else %}{{ payment.get_status_display }}{% endif %}</span></p>
+        {% if payment.rejection_reason %}
+            <p><strong>Finance Rejection Reason:</strong> {{ payment.rejection_reason }}</p>
+        {% endif %}
+        {% if payment.status == 'REJECTED' %}
+            <p><strong>Rejected By:</strong> Finance Department</p><p><a class="button payment-next-v3" href="{% url 'make_payment' %}">Resubmit Payment →</a></p>
+        {% endif %}
+        {% if payment.status == 'APPROVED' %}
+    <div class="payment-result-v3" role="status">
+        {% if membership.status == 'ACTIVE' %}<h3>Membership active</h3><p>Your payment and application are approved. Your digital membership card is ready.</p><a class="button" href="{% url 'dashboard' %}#gym-membership-card">View Membership Card</a>
+        {% elif membership.status == 'EXPIRED' %}<h3>Membership expired</h3><p>Your payment remains approved. Your membership has expired.</p><a class="button" href="{% url 'membership_details' %}">View Membership Details</a>
+        {% else %}<h3>Payment approved</h3><p>No further payment is required. Check your application for the current stage.</p><a class="button" href="{% url 'application_status' %}">Track Application</a>{% endif %}
+        </div>
+
+    {% endif %}
+    {% if payment.status == 'PENDING' %}
+            <div class="payment-notice">
+        <h3>Waiting for Finance verification</h3>
+        <p>Your payment and receipt have been submitted.
+        No further payment is required while Finance reviews them.</p>
+    </div>
+        {% endif %}
+    {% elif application %}
+        <p>No payment has been submitted for this application yet.</p>
+        <p><a class="button payment-next-v3" href="{% url 'make_payment' %}">Proceed to Payment →</a></p>
+    {% else %}
+        <p>No membership application found.</p>
+    {% endif %}
+
+    <p class="actions"><a class="button button-secondary" href="{% url 'dashboard' %}">Back to Dashboard</a></p>
+</section>
+{% if payment.receipt_type %}<p class="card"><a href="{% url 'receipt_download' payment.id %}">Download submitted receipt</a></p>{% endif %}
+{% endblock %}

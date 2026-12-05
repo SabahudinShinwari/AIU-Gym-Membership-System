@@ -1,0 +1,36 @@
+{% extends 'gym/base.html' %}
+{% block title %}Student Affairs | AIU Gym Membership System{% endblock %}
+{% block content %}
+<div class="page-heading"><div class="eyebrow">Operations</div><h1>Student Affairs Dashboard</h1><p>Review applications ready for final approval.</p></div>
+<section class="card">
+
+        {% if applications %}
+            <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Membership Type</th>
+                        <th>Application Date</th>
+                        <th>Current Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for application in applications %}
+                        <tr>
+                            <td>{{ application.student.username }}</td>
+                            <td>{{ application.get_membership_type_display }}</td>
+                            <td>{{ application.application_date }}</td>
+                            <td>{{ application.get_status_display }}</td>
+                            <td><a class="button" href="{% url 'student_affairs_application_detail' application.id %}">Review</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No applications are awaiting Student Affairs review.</p>
+        {% endif %}
+</section>
+{% endblock %}

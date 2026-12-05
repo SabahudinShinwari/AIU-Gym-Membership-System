@@ -1,0 +1,11 @@
+{% extends 'gym/base.html' %}{% block content %}{% if portal_finance or portal_affairs or portal_admin %}
+<section class="landing"><p>AIU GYM | OPERATIONS</p>
+{% if portal_admin %}<h1>Administration</h1><p>Manage accounts and system records.</p><a class="button" href="{% url 'admin:index' %}">Open Admin</a>
+{% elif portal_finance %}<h1>Finance portal</h1><p>Review payment evidence and manage application handoffs.</p><a class="button" href="{% url 'finance_dashboard' %}">Open Finance Dashboard</a>
+{% else %}<h1>Student Affairs portal</h1><p>Review membership applications and student corrections.</p><a class="button" href="{% url 'student_affairs_dashboard' %}">Open Student Affairs Dashboard</a>{% endif %}
+</section>{% else %}<section class="landing"><p>ALBUKHARY INTERNATIONAL UNIVERSITY · INDEPENDENT DEMO</p><h1>Your gym membership,<br>made simple.</h1><p>Apply online, submit payment evidence and track your membership in one place.</p>{% if user.is_authenticated %}
+    {% if portal_admin %}<a class="button" href="{% url 'admin:index' %}">Open Admin</a>{% elif portal_finance %}<a class="button" href="{% url 'finance_dashboard' %}">Open Finance Dashboard</a>{% elif portal_affairs %}<a class="button" href="{% url 'student_affairs_dashboard' %}">Open Student Affairs Dashboard</a>{% else %}<a class="button" href="{% url 'dashboard' %}">Open dashboard</a>{% endif %}
+    {% else %}
+    <a class="button" href="{% url 'register' %}">Create account</a>
+    <a class="button" href="{% url 'login' %}">Log in</a>
+    {% endif %}</section><div class="card-grid landing-grid"><section class="card"><h2>Monthly membership</h2><h3>RM 10 / month</h3><p>Demonstration only. Do not submit real payments or personal documents.</p></section><section class="card"><h2>How it works</h2><p>Apply → Submit receipt → Finance review → Student Affairs approval → Digital membership card.</p></section></div>{% endif %}{% endblock %}

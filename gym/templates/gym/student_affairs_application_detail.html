@@ -1,0 +1,58 @@
+{% extends 'gym/base.html' %}
+{% block title %}Application Review | AIU Gym Membership System{% endblock %}
+{% block content %}
+<div class="page-heading"><div class="eyebrow">Student Affairs review</div><h1>Application Review</h1></div>
+<section class="card staff-review">
+
+
+
+    <h2>{% if application.status == 'APPROVED' %}Approved Student Information{% else %}Original Student Information{% endif %}</h2>
+    {% if student_profile %}
+        <dl class="detail-list">
+            <div><dt>{% if application.status == 'APPROVED' %}Full Name{% else %}Original Full Name{% endif %}</dt><dd>{{ student_profile.full_name }}</dd></div>
+            <div><dt>{% if application.status == 'APPROVED' %}Student ID{% else %}Original Student ID{% endif %}</dt><dd>{{ student_profile.student_id }}</dd></div>
+            <div><dt>University Email</dt><dd>{{ application.student.email }}</dd></div>
+        </dl>
+    {% else %}
+        <p>Student profile information is not available.</p>
+    {% endif %}
+
+    {% if application.status == 'SA_REVIEW' and application.corrected_full_name and application.corrected_student_id %}
+        <section>
+            <h2>Student Correction Submission</h2>
+            <dl class="detail-list">
+                <div><dt>Corrected Full Name</dt><dd>{{ application.corrected_full_name }}</dd></div>
+                <div><dt>Corrected Student ID</dt><dd>{{ application.corrected_student_id }}</dd></div>
+            </dl>
+        </section>
+    {% endif %}
+
+    <dl class="detail-list"><div><dt>Student</dt><dd>{{ application.student.first_name|default:application.student.username }}</dd></div><div><dt>Membership Type</dt><dd>{{ application.get_membership_type_display }}</dd></div><div><dt>Application Date</dt><dd>{{ application.application_date }}</dd></div><div><dt>Application Status</dt><dd>{{ application.get_status_display }}</dd></div></dl>
+
+    {% if application.rejection_reason and application.status != 'APPROVED' and application.status != 'SA_REVIEW' %}
+        <p><strong>Rejection Reason:</strong> {{ application.rejection_reason }}</p>
+    {% endif %}
+
+    {% if payment %}
+        <h3>Payment Information</h3>
+        <dl class="detail-list"><div><dt>Payment Amount</dt><dd>RM {{ payment.amount }}</dd></div><div><dt>Payment Method</dt><dd>{{ payment.get_payment_method_display }}</dd></div><div><dt>Transaction Reference</dt><dd>{{ payment.transaction_reference }}</dd></div><div><dt>Payment Status</dt><dd>{{ payment.get_payment_status_display|default:payment.get_status_display }}</dd></div></dl>
+    {% else %}
+        <p>No payment information found.</p>
+    {% endif %}
+
+    {% if application.status == 'SA_REVIEW' %}
+        <form class="review-form" method="post" action="{% url 'student_affairs_application_action' application.id 'approve' %}">
+            {% csrf_token %}
+            <button type="submit" onclick="return confirm('Approve this application?');">Approve Application</button>
+        </form>
+        <form class="review-form" method="post" action="{% url 'student_affairs_application_action' application.id 'reject' %}">
+            {% csrf_token %}
+            <label for="rejection-reason">Reason for rejection</label>
+            <textarea id="rejection-reason" name="rejection_reason" rows="3" required></textarea>
+            <button class="button-danger" type="submit" onclick="return confirm('Reject this application?');">Reject Application</button>
+        </form>
+    {% endif %}
+
+    <div class="actions"><a href="{% url 'student_affairs_dashboard' %}">Back to Student Affairs Dashboard</a></div>
+</section>
+{% endblock %}

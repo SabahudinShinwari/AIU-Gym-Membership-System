@@ -1,0 +1,35 @@
+{% extends 'gym/student_base.html' %}
+{% block title %}Apply for Membership | AIU Gym Membership System{% endblock %}
+{% block page_content %}
+<section class="card form-card">
+    <div class="page-heading"><div class="eyebrow">Membership</div><h1>{% if is_edit %}Edit Membership Application{% else %}Apply for Gym Membership{% endif %}</h1><p>Welcome, {{ request.user.username }}</p></div>
+
+    {% if error %}
+        <div class="alert alert-info">{{ error }}</div>
+    {% endif %}
+
+    {% if is_edit %}<p class="payment-notice">Your payment is already approved. Correct the information below and resubmit without paying again.</p>{% if application.rejection_reason %}<p><strong>Correction reason:</strong> {{ application.rejection_reason }}</p>{% endif %}{% endif %}
+    <form class="application-form" method="post">
+        {% csrf_token %}
+        {% if is_edit %}
+            <div>
+                <label for="full-name">Full Name</label>
+                <input id="full-name" type="text" name="full_name" maxlength="150" required value="{% if application.corrected_full_name %}{{ application.corrected_full_name }}{% elif student_profile %}{{ student_profile.full_name }}{% endif %}">
+            </div>
+            <div>
+                <label for="student-id">Student ID</label>
+                <input id="student-id" type="text" name="student_id" maxlength="30" required value="{% if application.corrected_student_id %}{{ application.corrected_student_id }}{% elif student_profile %}{{ student_profile.student_id }}{% endif %}">
+            </div>
+        {% endif %}
+        <div class="card">
+            <div class="eyebrow">Membership Plan</div>
+            <h2>Monthly Membership</h2>
+            <p><strong>Fee:</strong> RM 10.00 / month</p>
+        </div>
+        <input type="hidden" name="membership_type" value="{% if application %}{{ application.membership_type }}{% else %}MONTHLY{% endif %}">
+        <button type="submit">{% if is_edit %}Resubmit Application{% else %}Submit Application{% endif %}</button>
+    </form>
+
+    <p class="actions"><a href="{% url 'dashboard' %}">Back to Dashboard</a></p>
+</section>
+{% endblock %}

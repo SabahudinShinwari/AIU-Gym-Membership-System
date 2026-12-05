@@ -1,0 +1,19 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+db.sqlite3
+staticfiles/
+# Local credentials, database, archives and working backups
+.env.*
+!.env.example
+*.sqlite3
+*.sqlite3-*
+*.zip
+ui-backup*/
+AIU-Gym-*-backup*/
+AIU-Gym-*-source-backup*/
+update_gym_*.py
+.vercel/
+media/

@@ -1,0 +1,14 @@
+{% extends 'gym/base.html' %}
+{% block title %}Membership Verification | AIU Gym Membership System{% endblock %}
+{% block content %}
+<div class="page-heading"><div class="eyebrow">Public verification</div><h1>University Gym Membership</h1><p>Membership verification details</p></div>
+<section class="card membership-card">
+    <div class="detail-list">
+        <div><dt>Membership Number</dt><dd>{{ membership.membership_number }}</dd></div>
+        <div><dt>Membership Type</dt><dd>{{ membership.application.get_membership_type_display }}</dd></div>
+        <div><dt>Start Date</dt><dd>{{ membership.start_date }}</dd></div>
+        <div><dt>End Date</dt><dd>{{ membership.end_date }}</dd></div>
+    </div>
+    <p><strong>Membership Status:</strong> <span class="badge {% if membership.status == 'ACTIVE' %}badge-active{% else %}badge-rejected{% endif %}">{{ membership.get_status_display }}</span></p>
+</section>
+{% endblock %}

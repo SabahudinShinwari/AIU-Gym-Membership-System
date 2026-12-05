@@ -1,0 +1,79 @@
+{% extends 'gym/base.html' %}
+{% block title %}Finance Dashboard | AIU Gym Membership System{% endblock %}
+{% block content %}
+<div class="page-heading"><div class="eyebrow">Operations</div><h1>Finance Dashboard</h1><p>Review incoming membership payments.</p></div>
+<section class="card">
+    <h2>Pending Payments</h2>
+
+        {% if pending_payments %}
+            <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Membership Type</th>
+                        <th>Amount</th>
+                        <th>Payment Method</th>
+                        <th>Transaction Reference</th>
+                        <th>Payment Date</th>
+                        <th>Payment Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in pending_payments %}
+                        <tr>
+                            <td>{{ payment.application.student.username }}</td>
+                            <td>{{ payment.application.get_membership_type_display }}</td>
+                            <td>RM {{ payment.amount }}</td>
+                            <td>{{ payment.get_payment_method_display }}</td>
+                            <td>{{ payment.transaction_reference }}</td>
+                            <td>{{ payment.payment_date }}</td>
+                            <td>{{ payment.get_status_display }}</td>
+                            <td><a class="button" href="{% url 'finance_payment_detail' payment.id %}">Review</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No pending payments.</p>
+        {% endif %}
+</section>
+<section class="card">
+    <h2>Student Affairs Rejections Awaiting Finance</h2>
+
+        {% if sa_rejected_applications %}
+            <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Membership Type</th>
+                        <th>Payment Amount</th>
+                        <th>Transaction Reference</th>
+                        <th>Student Affairs Rejection Reason</th>
+                        <th>Current Responsibility</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for application in sa_rejected_applications %}
+                        <tr>
+                            <td>{{ application.student.username }}</td>
+                            <td>{{ application.get_membership_type_display }}</td>
+                            <td>RM {{ application.payment.amount }}</td>
+                            <td>{{ application.payment.transaction_reference }}</td>
+                            <td>{{ application.rejection_reason }}</td>
+                            <td>Finance Department</td>
+                            <td><a class="button" href="{% url 'finance_payment_detail' application.payment.id %}">Review</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No Student Affairs rejections are awaiting Finance review.</p>
+        {% endif %}
+</section>
+{% endblock %}

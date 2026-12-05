@@ -1,0 +1,12 @@
+{% if application %}
+<section class="membership-progress" aria-label="Membership progress">
+    <ol class="payment-steps">
+        <li class="step-done">1. Application</li>
+        <li class="{% if payment.status == 'APPROVED' or payment.status == 'PENDING' %}step-done{% elif payment.status == 'REJECTED' or not payment %}step-current{% endif %}">2. Payment</li>
+        <li class="{% if application.status == 'SA_REJECTED_PENDING_FINANCE' %}step-current{% elif payment.status == 'APPROVED' %}step-done{% elif payment.status == 'PENDING' %}step-current{% endif %}">3. Finance</li>
+        <li class="{% if application.status == 'APPROVED' %}step-done{% elif application.status == 'SA_REVIEW' or application.status == 'STUDENT_CORRECTION_REQUIRED' %}step-current{% endif %}">4. Student Affairs</li>
+        <li class="{% if membership.status == 'ACTIVE' %}step-done{% endif %}">5. Membership</li>
+    </ol>
+    <p class="progress-caption">{% if application.status == 'APPROVED' and membership.status == 'ACTIVE' %}Membership active.{% elif application.status == 'APPROVED' %}Application approved. Check membership validity.{% elif application.status == 'STUDENT_CORRECTION_REQUIRED' %}Action required: correct your application. No additional payment required.{% elif application.status == 'SA_REJECTED_PENDING_FINANCE' %}Finance is reviewing the Student Affairs rejection; your payment remains approved.{% elif application.status == 'SA_REVIEW' %}Awaiting Student Affairs review.{% elif payment.status == 'REJECTED' %}Action required: resubmit your demo payment.{% elif payment.status == 'PENDING' %}Awaiting Finance payment verification.{% else %}{{ application.get_status_display }}.{% endif %}</p>
+</section>
+{% endif %}

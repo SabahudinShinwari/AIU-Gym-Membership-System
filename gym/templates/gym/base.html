@@ -1,0 +1,73 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AIU Gym Membership System{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'gym/css/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}">
+                <img src="{% static 'gym/images/AIU-Official-Logo-01.png' %}"
+    alt="Albukhary International University Logo"
+    class="official-logo">
+                <span><strong>AIU Gym</strong><small>Albukhary International University</small></span>
+            </a>
+            <nav class="site-nav" aria-label="Main navigation"><a href="{% url 'home' %}">Home</a>
+                {% if user.is_authenticated %}
+                    {% if portal_student %}<a href="{% url 'dashboard' %}">Dashboard</a>{% endif %}
+                    {% if user.is_superuser %}
+                        <a href="{% url 'finance_dashboard' %}">Finance</a>
+                        <a href="{% url 'student_affairs_dashboard' %}">Student Affairs</a>
+                        <a href="/admin/">Admin</a>
+                    {% else %}
+                        {% for group in user.groups.all %}
+                            {% if group.name == 'Finance' %}
+                                <a href="{% url 'finance_dashboard' %}">Finance</a>
+                            {% elif group.name == 'Student Affairs' %}
+                                <a href="{% url 'student_affairs_dashboard' %}">Student Affairs</a>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button class="nav-logout" type="submit">Log out</button>
+                    </form>
+                {% else %}
+                    <a class="nav-cta" href="{% url 'register' %}">Create account</a>
+                    {% if request.path != '/login/' %}
+                        <a class="nav-login" href="{% url 'login' %}">Log in</a>
+                    {% endif %}
+                {% endif %}
+
+<button type="button" id="theme-toggle" class="theme-switch-v3" role="switch" aria-checked="false" aria-label="Dark mode" title="Switch light or dark mode"><span class="theme-track"><span class="theme-sun" aria-hidden="true">☀</span><span class="theme-moon" aria-hidden="true">☾</span><span class="theme-thumb"></span></span></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-shell">
+        <div class="demo-banner">Independent educational demonstration — not an official university service. Use fictional information only.</div>
+        <div class="container">
+            {% if messages %}
+                <div class="messages" aria-live="polite">
+                    {% for message in messages %}
+                        <div class="message message-{{ message.tags|default:'info' }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span>AIU Gym · Albukhary International University</span>
+            <span>Independent student project · Demonstration only</span>
+        </div>
+    </footer>
+{% if not user.is_authenticated or portal_student %}<details class="assistant assistant-v3"><summary>Gym Assistant</summary><div class="assistant-body"><p class="assistant-intro">Ask a question about your demo membership.</p><div class="assistant-quick"><button type="button" data-answer="status" data-url="{% url 'assistant_status' %}">My status</button><button type="button" data-answer="receipt">Receipt help</button><button type="button" data-answer="correction">Corrections</button></div><div id="assistant-log" class="assistant-log" role="log" aria-live="polite" aria-label="Conversation"><p class="assistant-message">Hi! Ask me about applying, payment, corrections, membership or QR verification.</p></div><form id="assistant-form"><label class="sr-only" for="assistant-input">Your question</label><input id="assistant-input" maxlength="240" placeholder="Type your question…" autocomplete="off" required><button type="submit">Send</button></form><small>Rule-based conversational demo · No external AI or personal data needed.</small></div></details>{% endif %}<script src="{% static 'gym/app.js' %}" defer></script></body>
+</html>

@@ -1,0 +1,96 @@
+{% extends 'gym/student_base.html' %}
+{% block title %}Membership Payment | AIU Gym{% endblock %}
+{% block page_content %}
+
+<div class="page-heading">
+    <div class="eyebrow">Membership checkout</div>
+    <h1>Membership Payment</h1>
+    <p>Complete your demo payment and submit supporting evidence.</p>
+</div>
+
+<ol class="payment-steps" aria-label="Membership process">
+    <li class="step-done">1. Application</li>
+    <li class="step-current" aria-current="step">2. Payment</li>
+    <li>3. Finance</li>
+    <li>4. Student Affairs</li>
+    <li>5. Membership</li>
+</ol>
+
+<div class="checkout-grid">
+    <section class="card checkout-main">
+        <h2>Payment details</h2>
+
+        <p class="demo-note">
+            <strong>Demonstration only.</strong>
+            No real money will be charged.
+        </p>
+
+        {% if error %}
+        <div class="message message-error" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <fieldset class="payment-methods">
+                <legend>1. Select payment method</legend>
+                {% for value, label in payment_methods %}
+                <label class="payment-option">
+                    <input type="radio" name="payment_method"
+                           value="{{ value }}" required>
+                    <span>{{ label }}</span>
+                </label>
+                {% endfor %}
+            </fieldset>
+
+            <h3>2. Upload payment receipt</h3>
+
+            <div class="receipt-zone">
+                <label for="receipt">
+                    Choose a sample receipt
+                </label>
+                <p>PDF, PNG or JPEG. Maximum 2 MB.</p>
+                <input id="receipt" name="receipt" type="file"
+                       accept=".pdf,.png,.jpg,.jpeg"
+                       {% if receipt_required %}required{% endif %}>
+                <p id="receipt-preview" aria-live="polite"></p>
+            </div>
+
+            <p class="checkout-note">
+                Finance will review your receipt before your application
+                proceeds to Student Affairs.
+            </p>
+
+            <button class="checkout-submit" type="submit">
+                Submit Demo Payment
+            </button>
+        </form>
+
+        <p class="actions">
+            <a href="{% url 'dashboard' %}">Back to Dashboard</a>
+        </p>
+    </section>
+
+    <aside class="card order-summary">
+        <div class="eyebrow">Order summary</div>
+        <h2>Gym membership</h2>
+        <p>{{ application.get_membership_type_display }}</p>
+
+        <div class="checkout-price">
+            {% if application.membership_type == 'MONTHLY' %}
+                RM 10.00
+            {% else %}
+                Payment unavailable
+            {% endif %}
+        </div>
+
+        <hr>
+        <p><strong>Student</strong></p>
+        <p>{{ request.user.first_name|default:request.user.username }}</p>
+        <hr>
+        <p>Demo transaction only.</p>
+        <p>Do not upload real banking or personal documents.</p>
+    </aside>
+</div>
+
+{% endblock %}

@@ -1,0 +1,580 @@
+:root {
+    --navy: #12355b;
+    --navy-deep: #0b2340;
+    --teal: #0fa3b1;
+    --teal-dark: #087d8a;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #dbe4ec;
+    --paper: #ffffff;
+    --mist: #f3f6f8;
+    --green: #18864b;
+    --green-bg: #e7f6ed;
+    --orange: #b76500;
+    --orange-bg: #fff2df;
+    --red: #b4232f;
+    --red-bg: #ffeaed;
+    --blue-bg: #e7f2fb;
+    --shadow: 0 12px 30px rgba(18, 53, 91, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--mist);
+    font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+    line-height: 1.55;
+}
+
+a { color: var(--teal-dark); font-weight: 700; text-decoration: none; }
+a:hover { color: var(--navy); text-decoration: underline; }
+
+button, .button {
+    border: 0;
+    border-radius: 8px;
+    background: var(--teal);
+    color: white;
+    cursor: pointer;
+    display: inline-block;
+    font: inherit;
+    font-weight: 800;
+    padding: 11px 18px;
+    transition: background .2s ease, transform .2s ease;
+}
+button:hover, .button:hover { background: var(--teal-dark); color: white; text-decoration: none; transform: translateY(-1px); }
+.button-secondary { background: var(--navy); }
+.button-danger { background: var(--red); }
+
+.container { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+.site-header { background: var(--navy); color: white; box-shadow: 0 3px 18px rgba(11, 35, 64, .18); position: relative; z-index: 10; }
+.header-inner, .footer-inner { align-items: center; display: flex; justify-content: space-between; min-height: 76px; gap: 24px; }
+.brand { align-items: center; color: white; display: flex; gap: 11px; }
+.brand:hover { color: white; text-decoration: none; }
+.brand-mark { align-items: center; background: var(--teal); border-radius: 10px; display: inline-flex; font-size: 15px; font-weight: 900; height: 40px; justify-content: center; letter-spacing: .5px; width: 40px; }
+.brand strong, .brand small { display: block; }
+.brand strong { font-size: 17px; letter-spacing: .2px; }
+.brand small { color: #bcd5e5; font-size: 11px; margin-top: 1px; }
+.site-nav { align-items: center; display: flex; flex-wrap: wrap; gap: 20px; position: relative; z-index: 20; }
+.site-nav a { color: #e6f2f7; font-size: 14px; }
+.site-nav a.nav-login { pointer-events: auto; position: relative; z-index: 21; }
+.site-nav a:hover { color: white; }
+.site-nav form { margin: 0; }
+.nav-logout { background: transparent; border: 1px solid #81bac7; font-size: 14px; padding: 7px 13px; }
+.nav-logout:hover { background: var(--teal); border-color: var(--teal); }
+.nav-cta { background: white; border-radius: 7px; color: var(--navy) !important; padding: 8px 13px; }
+
+.page-shell { min-height: calc(100vh - 140px); padding: 42px 0 60px; }
+.site-footer { background: var(--navy-deep); color: #b9cbd8; font-size: 13px; }
+.footer-inner { min-height: 64px; }
+
+.page-heading { margin-bottom: 28px; }
+.page-heading h1 { color: var(--navy); font-size: clamp(27px, 4vw, 40px); line-height: 1.15; margin: 0 0 7px; }
+.page-heading p { color: var(--muted); margin: 0; }
+.eyebrow { color: var(--teal-dark); font-size: 12px; font-weight: 900; letter-spacing: 1.4px; text-transform: uppercase; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 25px; }
+.card h2, .card h3 { color: var(--navy); margin-top: 0; }
+.card-grid { display: grid; gap: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dashboard-grid { align-items: start; display: grid; gap: 20px; grid-template-columns: 1.35fr .65fr; }
+.membership-card { border-top: 4px solid var(--teal); }
+.digital-card { align-items: center; background: linear-gradient(135deg, var(--navy), #1b597d); border-radius: 12px; color: white; display: flex; gap: 20px; justify-content: space-between; padding: 22px; }
+.digital-card-content { flex: 1 1 auto; min-width: 0; }
+.digital-card h3 { color: white; margin-top: 0; }
+.digital-card .detail-list { margin-bottom: 0; }
+.digital-card .detail-list div { border-color: rgba(255,255,255,.2); }
+.digital-card dt { color: #b9dce3; }
+.digital-card dd { color: white; }
+.membership-qr { background: white; border-radius: 8px; flex: 0 0 130px; height: 130px; padding: 7px; width: 130px; }
+.status-card { border-top: 4px solid var(--orange); }
+.status-card.approved { border-top-color: var(--green); }
+.status-card.rejected { border-top-color: var(--red); }
+.detail-list { display: grid; gap: 13px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 20px 0; }
+.detail-list div { border-bottom: 1px solid var(--line); min-width: 0; padding-bottom: 9px; }
+.profile-summary { display: flex; flex-wrap: wrap; gap: 25px; margin-bottom: 20px; padding: 18px 22px; }
+.profile-summary dt { color: var(--muted); font-size: 12px; font-weight: 800; text-transform: uppercase; }
+.profile-summary dd { margin: 3px 0 0; }
+.detail-list dt { color: var(--muted); font-size: 12px; font-weight: 800; text-transform: uppercase; }
+.detail-list dd { margin: 3px 0 0; overflow-wrap: anywhere; word-break: break-word; }
+.badge { border-radius: 999px; display: inline-block; font-size: 12px; font-weight: 900; padding: 4px 10px; }
+.badge-active, .badge-approved { background: var(--green-bg); color: var(--green); }
+.badge-pending { background: var(--orange-bg); color: var(--orange); }
+.badge-review { background: var(--blue-bg); color: var(--navy); }
+.badge-rejected { background: var(--red-bg); color: var(--red); }
+
+.table-wrap { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow-x: auto; }
+table { border-collapse: collapse; min-width: 760px; width: 100%; }
+th, td { padding: 15px 17px; text-align: left; }
+th { background: #edf4f7; color: var(--navy); font-size: 12px; letter-spacing: .4px; text-transform: uppercase; }
+td { border-top: 1px solid var(--line); font-size: 14px; }
+tr:hover td { background: #f8fbfc; }
+
+.form-card { margin: 0 auto; max-width: 560px; }
+.auth-layout { align-items: center; display: grid; min-height: 62vh; }
+.auth-card { margin: 0 auto; max-width: 470px; width: 100%; }
+.auth-card .brand-lockup { margin-bottom: 24px; text-align: center; }
+.auth-card .brand-lockup .brand-mark { margin: 0 auto 10px; }
+form p { margin: 0 0 15px; }
+label, legend { color: var(--navy); font-size: 13px; font-weight: 800; }
+input, select { background: white; border: 1px solid #b9c9d5; border-radius: 7px; color: var(--ink); font: inherit; margin-top: 6px; padding: 11px 12px; width: 100%; }
+input[type="radio"] { margin: 0 7px 0 0; width: auto; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 20px 0; padding: 15px; }
+fieldset label { align-items: center; display: flex; margin: 10px 0; }
+ul.errorlist { color: var(--red); font-size: 13px; margin: 5px 0 12px; padding-left: 18px; }
+.helptext { color: var(--muted); display: block; font-size: 12px; }
+.alert { border-radius: 8px; margin: 0 0 20px; padding: 12px 15px; }
+.alert-info, .message-info { background: var(--blue-bg); color: var(--navy); }
+.message { border-radius: 8px; margin-bottom: 15px; padding: 12px 15px; }
+.message-success { background: var(--green-bg); color: var(--green); }
+.message-error { background: var(--red-bg); color: var(--red); }
+.message-warning { background: var(--orange-bg); color: var(--orange); }
+.actions { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.inline-form { display: inline; }
+.demo-note { background: #e8f8fa; border-left: 4px solid var(--teal); color: var(--navy); padding: 12px 15px; }
+.empty-state { color: var(--muted); padding: 30px; text-align: center; }
+
+.dash-hero { align-items: center; background: linear-gradient(135deg, var(--navy), var(--navy-deep)); border-radius: 14px; box-shadow: var(--shadow); color: white; display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; margin-bottom: 28px; padding: 30px 32px; }
+.dash-hero-text .eyebrow { color: #8fd3de; }
+.dash-hero-text h1 { color: white; font-size: clamp(24px, 3.2vw, 32px); margin: 6px 0 6px; }
+.dash-hero-text p { color: #c3d6e2; margin: 0; }
+.dash-stats { display: flex; flex-wrap: wrap; gap: 14px; }
+.stat-chip { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 10px; min-width: 130px; padding: 12px 16px; }
+.stat-label { color: #a9c4d3; display: block; font-size: 11px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; }
+.stat-value { display: block; font-size: 16px; font-weight: 800; margin-top: 4px; }
+.stat-chip-active { background: rgba(24, 134, 75, 0.25); border-color: rgba(24, 134, 75, 0.5); }
+
+.card-reveal > summary, .card-view-toggle > summary { cursor: pointer; list-style: none; }
+.card-reveal > summary::-webkit-details-marker, .card-view-toggle > summary::-webkit-details-marker { display: none; }
+.card-reveal > summary::marker, .card-view-toggle > summary::marker { content: ''; }
+.card-reveal-options { align-items: flex-start; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.card-view-toggle { flex: 1 1 100%; }
+.card-view-toggle .digital-card { margin-top: 16px; }
+
+.student-shell { align-items: start; display: grid; gap: 24px; grid-template-columns: 240px 1fr; }
+.student-sidebar { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; padding: 22px 0 14px; position: sticky; top: 20px; }
+.sidebar-profile { align-items: center; display: flex; gap: 12px; padding: 0 20px 18px; }
+.sidebar-avatar { align-items: center; background: var(--mist); border-radius: 999px; color: var(--navy); display: inline-flex; flex: 0 0 auto; height: 42px; justify-content: center; width: 42px; }
+.sidebar-avatar svg { height: 22px; width: 22px; }
+.sidebar-name { color: var(--navy); font-size: 14px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.sidebar-role { color: var(--muted); font-size: 12px; }
+.sidebar-nav { border-top: 1px solid var(--line); display: flex; flex-direction: column; padding-top: 8px; }
+.sidebar-nav a { align-items: center; color: var(--ink); display: flex; font-size: 14px; font-weight: 700; gap: 12px; padding: 11px 20px; }
+.sidebar-nav a:hover { background: var(--mist); text-decoration: none; }
+.sidebar-nav a.active { background: var(--blue-bg); border-right: 3px solid var(--teal); color: var(--navy); }
+.sidebar-icon { align-items: center; color: var(--muted); display: inline-flex; flex: 0 0 auto; }
+.sidebar-nav a.active .sidebar-icon { color: var(--teal-dark); }
+.sidebar-icon svg { height: 19px; width: 19px; }
+.student-main { min-width: 0; }
+
+@media (max-width: 900px) {
+    .student-shell { grid-template-columns: 1fr; }
+    .student-sidebar { padding: 14px 0; position: static; }
+    .sidebar-profile { padding: 0 16px 12px; }
+    .sidebar-nav { flex-direction: row; overflow-x: auto; padding: 6px 10px; }
+    .sidebar-nav a { flex: 0 0 auto; padding: 9px 14px; }
+    .sidebar-nav a.active { border-bottom: 3px solid var(--teal); border-right: 0; }
+}
+
+@media (max-width: 760px) {
+    .dash-hero { padding: 24px; }
+    .dash-stats { width: 100%; }
+    .stat-chip { flex: 1 1 auto; }
+    .container { width: min(100% - 28px, 600px); }
+    .header-inner { align-items: flex-start; flex-direction: column; padding: 15px 0; }
+    .site-nav { gap: 12px 16px; }
+    .page-shell { padding: 28px 0 45px; }
+    .dashboard-grid, .card-grid { grid-template-columns: 1fr; }
+    .digital-card { align-items: stretch; flex-direction: column; }
+    .membership-qr { align-self: flex-start; }
+    .detail-list { grid-template-columns: 1fr; }
+    .footer-inner { align-items: flex-start; flex-direction: column; justify-content: center; gap: 2px; }
+    .card { padding: 20px; }
+}
+/* Official AIU Logo */
+
+
+/* Fix oversized official AIU logo */
+.site-header .brand img.official-logo {
+    display: block !important;
+    width: 48px !important;
+    height: 48px !important;
+    max-width: 48px !important;
+    max-height: 48px !important;
+    object-fit: contain !important;
+    flex-shrink: 0;
+    background: white;
+    border-radius: 6px;
+    padding: 3px;
+    box-sizing: border-box;
+}
+
+/* Keep header logo and text aligned */
+.site-header .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Login and registration logo */
+.auth-card img.official-logo {
+    display: block !important;
+    width: 65px !important;
+    height: 65px !important;
+    max-width: 65px !important;
+    max-height: 65px !important;
+    object-fit: contain !important;
+}
+
+/* Version 2 visual refresh */
+:root{--navy:#243b63;--navy-deep:#14233e;--teal:#087f83;--teal-dark:#08666a;--mist:#f1f5f9;--shadow:0 8px 28px #152b4510} .card{border-radius:18px} button,.button{border-radius:10px} :focus-visible{outline:3px solid #d68b23;outline-offset:3px} .password-toggle{display:block;margin:6px 0 14px;padding:6px 12px;font-size:13px} .assistant{position:fixed;bottom:18px;right:18px;width:min(320px,calc(100% - 36px));z-index:50;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)} .assistant summary{cursor:pointer;background:var(--teal-dark);color:white;padding:12px 18px;border-radius:15px;font-weight:bold}.assistant div{padding:14px}.assistant button{display:block;margin:6px 0;font-size:13px}.landing{padding:clamp(24px,6vw,80px);background:linear-gradient(125deg,#14233e,#087f83);color:white;border-radius:24px}.landing h1{font-size:clamp(32px,5vw,60px);line-height:1.1}.landing .button{background:white;color:#14233e}.landing-grid{margin-top:24px}.site-footer{padding-bottom:36px} [data-theme=dark]{--paper:#19283b;--mist:#101b2b;--ink:#e5edf7;--muted:#b0bfd2;--line:#40516a;--navy:#a9c8fa;--teal-dark:#65d5cf;--teal:#087f83} [data-theme=dark] .site-header,[data-theme=dark] .button-secondary{background:#243b63} [data-theme=dark] input,[data-theme=dark] textarea,[data-theme=dark] select{background:#19283b;color:#e5edf7;border-color:#40516a} [data-theme=dark] .assistant summary{background:#087f83} @media(max-width:650px){.landing-grid{grid-template-columns:1fr}.assistant{bottom:8px;right:8px}.site-nav{gap:10px}}
+
+
+/* AIU Gym 2.1 UI improvements */
+
+.theme-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 9px;
+    background: transparent;
+    color: white;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 50%;
+}
+.theme-icon:hover {
+    background: rgba(255,255,255,.15);
+}
+.theme-icon svg,
+.password-eye svg {
+    width: 22px;
+    height: 22px;
+}
+.password-wrapper {
+    display: block;
+    position: relative;
+}
+.password-wrapper input {
+    padding-right: 48px;
+}
+.password-eye {
+    position: absolute;
+    right: 7px;
+    top: calc(50% + 3px);
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+    margin: 0;
+    color: var(--muted);
+    background: transparent;
+}
+.password-eye:hover {
+    transform: translateY(-50%);
+    background: var(--mist);
+    color: var(--teal-dark);
+}
+.payment-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 24px;
+}
+.payment-steps li {
+    flex: 1 1 110px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    text-align: center;
+}
+.payment-steps .step-done {
+    border-color: #18864b;
+    color: var(--green);
+    background: var(--green-bg);
+}
+.payment-steps .step-current {
+    color: white;
+    background: var(--teal);
+    border-color: var(--teal);
+}
+.checkout-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1.6fr) minmax(0,1fr);
+    align-items: start;
+    gap: 20px;
+}
+.checkout-main h2 {
+    margin-bottom: 18px;
+}
+.payment-methods {
+    border: 0;
+    padding: 0;
+}
+.payment-methods legend {
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+.payment-option {
+    display: flex;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    cursor: pointer;
+}
+.payment-option:hover,
+.payment-option:has(input:checked) {
+    border-color: var(--teal);
+    background: var(--mist);
+}
+.payment-option input {
+    accent-color: var(--teal);
+}
+.receipt-zone {
+    border: 2px dashed var(--line);
+    border-radius: 14px;
+    background: var(--mist);
+    padding: 22px;
+}
+.receipt-zone p,
+.checkout-note {
+    color: var(--muted);
+    font-size: 13px;
+}
+.receipt-zone input {
+    max-width: 100%;
+}
+.checkout-submit {
+    width: 100%;
+    padding: 15px;
+}
+.checkout-price {
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--teal-dark);
+}
+.order-summary hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 20px 0;
+}
+.payment-notice {
+    padding: 18px;
+    border-left: 4px solid var(--teal);
+    background: var(--mist);
+    border-radius: 8px;
+    margin: 18px 0;
+}
+.payment-notice h3 {
+    margin-bottom: 6px;
+}
+@media (max-width: 1000px) {
+    .checkout-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 600px) {
+    .payment-steps li {
+        flex-basis: 100px;
+    }
+    .receipt-zone {
+        padding: 14px;
+    }
+}
+
+
+/* Navigation and homepage contrast correction */
+
+.site-nav a.nav-cta,
+html[data-theme="dark"] .site-nav a.nav-cta {
+    background: #ffffff !important;
+    color: #162436 !important;
+    font-weight: 700;
+}
+
+.site-nav a.nav-cta:hover {
+    background: #e2e8f0 !important;
+    color: #162436 !important;
+}
+
+.landing a.button,
+html[data-theme="dark"] .landing a.button {
+    background: #ffffff !important;
+    color: #162436 !important;
+    font-weight: 700;
+}
+
+.landing a.button:hover {
+    background: #e2e8f0 !important;
+    color: #162436 !important;
+}
+
+
+/* Dark mode dashboard contrast correction */
+
+html[data-theme="dark"] .dash-hero {
+    background: linear-gradient(135deg, #203957, #142237);
+    color: #ffffff;
+    border: 1px solid #40516a;
+}
+
+html[data-theme="dark"] .dash-hero-text h1 {
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .dash-hero-text .eyebrow {
+    color: #75dedc;
+}
+
+html[data-theme="dark"] .dash-hero-text p {
+    color: #d4e0ed;
+}
+
+html[data-theme="dark"] .stat-chip {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+html[data-theme="dark"] .stat-label {
+    color: #b8cce1;
+}
+
+html[data-theme="dark"] .stat-value {
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .stat-chip-active {
+    background: rgba(24, 134, 75, 0.25);
+    border-color: #18864b;
+}
+
+/* Dark mode sidebar correction */
+
+html[data-theme="dark"] .sidebar-nav a.active {
+    background: #234650;
+    color: #7ee1dc;
+    border-color: #65d5cf;
+}
+
+html[data-theme="dark"] .sidebar-nav a.active .sidebar-icon {
+    color: #7ee1dc;
+}
+
+html[data-theme="dark"] .sidebar-nav a:not(.active):hover {
+    background: #24364c;
+    color: #ffffff;
+}
+
+/* Prevent the same gradient issue on membership cards */
+
+html[data-theme="dark"] .digital-card {
+    background: linear-gradient(135deg, #203957, #142237);
+}
+
+
+/* AIU Gym 2.2: contrast, staff review forms and progress */
+html[data-theme="dark"] th {background:#24364c;color:#e2edf9;}
+html[data-theme="dark"] tr:hover td {background:#24364c;}
+html[data-theme="dark"] .badge-review,
+html[data-theme="dark"] .alert-info,
+html[data-theme="dark"] .message-info {background:#203957;color:#cce3ff;}
+html[data-theme="dark"] .demo-note {background:#183b43;color:#d5f8f4;}
+html[data-theme="dark"] .payment-steps .step-done {background:#173b31;color:#a7f3d0;border-color:#4eac83;}
+html[data-theme="dark"] .badge-approved,
+html[data-theme="dark"] .badge-active,
+html[data-theme="dark"] .message-success {background:#173b31;color:#a7f3d0;}
+html[data-theme="dark"] .badge-pending,
+html[data-theme="dark"] .message-warning {background:#49361e;color:#ffdb9b;}
+html[data-theme="dark"] .badge-rejected,
+html[data-theme="dark"] .message-error {background:#49252d;color:#fecdd3;}
+.staff-review h2,.staff-review h3 {margin-top:18px;}
+.staff-review .review-form {margin:16px 0;}
+.staff-review .review-form label {display:block;margin-bottom:8px;}
+.staff-review textarea {display:block;width:100%;max-width:680px;min-height:100px;margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--ink);background:var(--paper);resize:vertical;}
+.receipt-review {padding:18px;margin:22px 0;background:var(--mist);border:1px solid var(--line);border-radius:12px;}
+.receipt-review h2 {margin-top:0;}
+.application-form > div {margin-bottom:18px;}
+.membership-progress {margin:0 0 22px;}
+.membership-progress .payment-steps {margin-bottom:8px;}
+.progress-caption {color:var(--muted);font-size:13px;margin:8px 0 0;}
+.dashboard-membership {grid-column:1/-1;}
+.dashboard-membership .digital-card {max-width:760px;}
+.dashboard-membership .digital-card .detail-list {grid-template-columns:repeat(2,minmax(0,1fr));}
+@media(max-width:760px){.dashboard-membership .digital-card .detail-list {grid-template-columns:1fr;}}
+
+/* AIU Gym 3.0 final polish */
+.demo-banner{padding:9px 16px;margin:-12px auto 20px;max-width:1120px;color:var(--muted);text-align:center;font-size:.82rem;line-height:1.5;}
+.site-nav .nav-cta{background:#fff!important;color:#162c49!important;}
+.site-header .brand small{color:#d2e1ed;max-width:230px;line-height:1.35;}
+.site-nav button.theme-switch-v3{background:transparent!important;border:0!important;padding:2px!important;min-width:0!important;width:auto!important;display:inline-flex;align-items:center;transform:none!important;}
+.theme-switch-v3 .theme-track{display:block;position:relative;width:56px;height:30px;border:1px solid #a6bbd0;border-radius:30px;background:#dbe8f2;color:#233b5b;transition:background .24s ease;}
+.theme-sun,.theme-moon{position:absolute;top:4px;font-size:16px;line-height:20px;z-index:1;}
+.theme-sun{left:6px}.theme-moon{right:7px}
+.theme-thumb{position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0d203d55;transition:transform .24s ease;z-index:2;}
+html[data-theme=dark] .theme-track{background:#0c666c;color:#e9f4f8;}
+html[data-theme=dark] .theme-thumb{transform:translateX(26px);}
+.password-wrap-v3{display:block;position:relative;width:100%;}
+.password-wrap-v3 input{width:100%;padding-right:44px!important;box-sizing:border-box;}
+button.password-eye-v3{position:absolute;top:50%;right:4px;transform:translateY(-50%)!important;padding:7px!important;background:transparent!important;color:#52667e!important;border:0!important;line-height:0!important;box-shadow:none!important;}
+.password-eye-v3 svg{width:20px;height:20px;}
+html[data-theme=dark] .password-eye-v3{color:#c2d5e7!important;}
+html[data-theme=dark] .password-wrap-v3 input:-webkit-autofill{-webkit-text-fill-color:#e5edf7;-webkit-box-shadow:0 0 0 1000px #19283b inset;}
+.payment-next-v3{min-height:42px;display:inline-flex;align-items:center;gap:12px;justify-content:center;}
+.payment-result-v3{padding:18px;border-left:4px solid #087f83;border-radius:8px;background:var(--mist);margin:18px 0;}
+.payment-result-v3 h3{margin:0 0 8px;}
+.dashboard-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);}
+.dashboard-grid .transaction-v3{grid-column:1/-1;}
+.transaction-v3 dd{overflow-wrap:normal;word-break:normal;}
+.digital-card,html[data-theme=dark] .digital-card{background:#12355b!important;color:#fff!important;}
+.digital-card .detail-list dt{color:#b8e2ec!important;}
+.digital-card .detail-list dd,.digital-card h3{color:#fff!important;}
+.digital-university{color:#c6ddeb;font-size:.9rem;margin:0 0 16px;}
+.card-view-v3{display:inline;}
+.card-view-v3[open]{display:block;margin-bottom:14px;}
+.card-download-v3{margin:0 0 0 8px;}
+.card-view-v3[open]+.card-download-v3{margin-left:0;}
+html[data-theme=dark] .dash-hero{background:linear-gradient(135deg,#203957,#142237);}
+html[data-theme=dark] .sidebar-nav a.active{background:#234650;color:#7ee1dc;border-color:#65d5cf;}
+html[data-theme=dark] .sidebar-nav a.active .sidebar-icon{color:#7ee1dc;}
+.assistant-v3{width:min(380px,calc(100% - 24px));bottom:12px;right:12px;}
+.assistant-v3 .assistant-body{padding:14px;}
+.assistant-v3 .assistant-intro{margin:0 0 10px;}
+.assistant-v3 .assistant-quick{padding:0;display:flex;flex-wrap:wrap;gap:6px;}
+.assistant-v3 .assistant-quick button{margin:0;padding:7px 10px;}
+.assistant-v3 .assistant-log{padding:8px 0;max-height:min(260px,33vh);overflow:auto;display:flex;flex-direction:column;gap:7px;}
+.assistant-v3 .assistant-message{margin:0;padding:10px 12px;border-radius:10px;background:var(--mist);color:var(--ink);font-size:.9rem;overflow-wrap:anywhere;}
+.assistant-v3 .assistant-user{background:#087f83;color:#fff;align-self:flex-end;max-width:90%;}
+.assistant-v3 form{display:flex;gap:8px;margin:8px 0;}
+.assistant-v3 form input{min-width:0;flex:1;margin:0;font:inherit;}
+.assistant-v3 form button{margin:0;flex:0 0 auto;}
+.assistant-v3 small{display:block;color:var(--muted);font-size:.75rem;}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+@media(max-width:760px){.dashboard-grid{grid-template-columns:minmax(0,1fr);}.theme-switch-v3{margin-left:auto;}.payment-next-v3{width:100%;}.digital-card .membership-qr{align-self:center;}.card-download-v3{margin:10px 0 0;}.assistant-v3{max-height:80vh;overflow:auto;}.site-header .brand small{max-width:200px;}.demo-banner{margin:0 auto 16px;}.payment-steps{flex-wrap:wrap;}}
+@media(prefers-reduced-motion:reduce){.theme-thumb,.theme-track{transition:none;}}
+
+/* AIU Gym 3.1 card and sign-in polish */
+.auth-brand-v31 .auth-university-logo{display:block;width:64px;height:64px;object-fit:contain;margin:0 auto 12px;padding:5px;box-sizing:border-box;background:#fff;border:1px solid #dce5ee;border-radius:10px;}
+.auth-brand-v31 .auth-university-name{font-weight:750;font-size:1rem;line-height:1.4;color:var(--ink);margin:0 0 6px;overflow-wrap:break-word;}
+.auth-brand-v31 .eyebrow{line-height:1.4;}
+.digital-brand-v31{display:flex;align-items:center;gap:12px;margin:0 0 20px;}
+.digital-logo-v31{display:block;width:48px;height:48px;flex:0 0 48px;object-fit:contain;background:#fff;border-radius:7px;padding:4px;box-sizing:border-box;}
+.digital-brand-text-v31{min-width:0;}
+.digital-card .digital-brand-v31 .digital-university{color:#c6ddeb;margin:0 0 5px;font-size:.85rem;line-height:1.4;}
+.digital-card .digital-brand-v31 h3{margin:0;line-height:1.3;overflow-wrap:break-word;}
+.dashboard-membership .card-controls-v31{display:flex;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-top:16px;}
+.dashboard-membership .card-controls-v31>.card-view-v3{display:block;flex:0 0 auto;min-width:0;margin:0;}
+.dashboard-membership .card-controls-v31>.card-view-v3>summary{display:inline-flex;align-items:center;justify-content:center;margin:0;min-height:42px;box-sizing:border-box;}
+.dashboard-membership .card-controls-v31>.card-view-v3[open]{flex:1 1 100%;width:100%;}
+.dashboard-membership .card-controls-v31>.card-download-v3{display:inline-flex;align-items:center;justify-content:center;margin:0;min-height:42px;box-sizing:border-box;}
+.dashboard-membership .card-controls-v31 .actions{margin:14px 0 0;}
+@media(max-width:520px){.dashboard-membership .card-controls-v31>.card-view-v3:not([open]),.dashboard-membership .card-controls-v31>.card-download-v3{flex:1 1 100%;}.dashboard-membership .card-controls-v31>.card-view-v3>summary{width:100%;}.digital-brand-v31{align-items:flex-start;}}

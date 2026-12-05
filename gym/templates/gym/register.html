@@ -1,0 +1,49 @@
+{% extends 'gym/base.html' %}
+{% load static %}
+{% block title %}Create account | AIU Gym Membership System{% endblock %}
+{% block content %}
+<div class="auth-layout">
+    <section class="card auth-card">
+        <div class="brand-lockup auth-brand-v31"><img class="auth-university-logo" src="{% static 'gym/images/AIU-Official-Logo-01.png' %}" alt="University logo" width="64" height="64"><div class="auth-university-name">Albukhary International University</div><div class="eyebrow">Student Registration</div></div>
+        <div class="page-heading"><h1>Create your account</h1><p>Join the university gym membership portal.</p></div>
+
+        <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <p>
+            {{ form.student_id.label_tag }}
+            {{ form.student_id }}
+            {{ form.student_id.errors }}
+        </p>
+        <p>
+            {{ form.full_name.label_tag }}
+            {{ form.full_name }}
+            {{ form.full_name.errors }}
+        </p>
+        <p>
+            {{ form.email.label_tag }}
+            {{ form.email }}
+            {{ form.email.errors }}
+        </p>
+        <p>
+            {{ form.username.label_tag }}
+            {{ form.username }}
+            {{ form.username.errors }}
+        </p>
+        <p>
+            {{ form.password1.label_tag }}
+            {{ form.password1 }}
+            {{ form.password1.errors }}
+        </p>
+        <p>
+            {{ form.password2.label_tag }}
+            {{ form.password2 }}
+            {{ form.password2.errors }}
+        </p>
+        <button type="submit">Create Account</button>
+        </form>
+
+        <p>Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+    </section>
+</div>
+{% endblock %}

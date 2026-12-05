@@ -1,0 +1,17 @@
+{% extends 'gym/student_base.html' %}
+{% block title %}Membership Details | AIU Gym Membership System{% endblock %}
+{% block page_content %}
+<div class="page-heading"><div class="eyebrow">Active membership</div><h1>Membership Details</h1></div>
+{% include "gym/membership_progress.html" %}
+<section class="card membership-card">
+
+    {% if membership %}
+        <div class="detail-list"><div><dt>Membership Number</dt><dd>{{ membership.membership_number }}</dd></div><div><dt>Student</dt><dd>{{ membership.application.student.first_name|default:membership.application.student.username }}</dd></div><div><dt>Student ID</dt><dd>{{ membership.application.student.student_profile.student_id }}</dd></div><div><dt>Student Email</dt><dd>{{ membership.application.student.email }}</dd></div><div><dt>Membership Type</dt><dd>{{ membership.application.get_membership_type_display }}</dd></div><div><dt>Start Date</dt><dd>{{ membership.start_date }}</dd></div><div><dt>End Date</dt><dd>{{ membership.end_date }}</dd></div></div>
+    <p><strong>Status:</strong> <span class="badge {% if membership.status == 'ACTIVE' %}badge-active{% else %}badge-rejected{% endif %}">{{ membership.get_status_display }}</span></p>
+    {% else %}
+        <p>No membership details are available.</p>
+    {% endif %}
+
+    <p class="actions"><a class="button button-secondary" href="{% url 'dashboard' %}">Back to Dashboard</a></p>
+</section>
+{% endblock %}
