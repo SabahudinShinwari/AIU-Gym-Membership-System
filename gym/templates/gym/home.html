@@ -1,11 +1,187 @@
-{% extends 'gym/base.html' %}{% block content %}{% if portal_finance or portal_affairs or portal_admin %}
-<section class="landing"><p>AIU GYM | OPERATIONS</p>
-{% if portal_admin %}<h1>Administration</h1><p>Manage accounts and system records.</p><a class="button" href="{% url 'admin:index' %}">Open Admin</a>
-{% elif portal_finance %}<h1>Finance portal</h1><p>Review payment evidence and manage application handoffs.</p><a class="button" href="{% url 'finance_dashboard' %}">Open Finance Dashboard</a>
-{% else %}<h1>Student Affairs portal</h1><p>Review membership applications and student corrections.</p><a class="button" href="{% url 'student_affairs_dashboard' %}">Open Student Affairs Dashboard</a>{% endif %}
-</section>{% else %}<section class="landing"><p>ALBUKHARY INTERNATIONAL UNIVERSITY · INDEPENDENT DEMO</p><h1>Your gym membership,<br>made simple.</h1><p>Apply online, submit payment evidence and track your membership in one place.</p>{% if user.is_authenticated %}
-    {% if portal_admin %}<a class="button" href="{% url 'admin:index' %}">Open Admin</a>{% elif portal_finance %}<a class="button" href="{% url 'finance_dashboard' %}">Open Finance Dashboard</a>{% elif portal_affairs %}<a class="button" href="{% url 'student_affairs_dashboard' %}">Open Student Affairs Dashboard</a>{% else %}<a class="button" href="{% url 'dashboard' %}">Open dashboard</a>{% endif %}
+
+{% extends 'gym/base.html' %}
+{% load static %}
+
+{% block content %}
+
+{% if portal_finance or portal_affairs or portal_admin %}
+
+<section class="landing">
+    <p>AIU GYM | OPERATIONS</p>
+
+    {% if portal_admin %}
+        <h1>Administration</h1>
+        <p>Manage accounts and system records.</p>
+        <a class="button" href="{% url 'admin:index' %}">Open Admin</a>
+
+    {% elif portal_finance %}
+        <h1>Finance Portal</h1>
+        <p>Review payment evidence and manage application handoffs.</p>
+        <a class="button" href="{% url 'finance_dashboard' %}">Open Finance Dashboard</a>
+
     {% else %}
-    <a class="button" href="{% url 'register' %}">Create account</a>
-    <a class="button" href="{% url 'login' %}">Log in</a>
-    {% endif %}</section><div class="card-grid landing-grid"><section class="card"><h2>Monthly membership</h2><h3>RM 10 / month</h3><p>Demonstration only. Do not submit real payments or personal documents.</p></section><section class="card"><h2>How it works</h2><p>Apply → Submit receipt → Finance review → Student Affairs approval → Digital membership card.</p></section></div>{% endif %}{% endblock %}
+        <h1>Student Affairs Portal</h1>
+        <p>Review membership applications and student corrections.</p>
+        <a class="button" href="{% url 'student_affairs_dashboard' %}">Open Student Affairs Dashboard</a>
+    {% endif %}
+</section>
+
+{% else %}
+
+<!-- HERO SECTION -->
+<section class="home-hero">
+
+    <div class="home-hero-copy">
+
+        <span class="home-eyebrow">INDEPENDENT DEMO</span>
+
+        <h1>Your gym membership, made simple.</h1>
+
+        <p>
+            Apply online, track your membership progress
+            and access your digital membership card
+            through one convenient platform.
+        </p>
+
+        <div class="home-hero-actions">
+
+            {% if user.is_authenticated %}
+                <a class="button home-hero-button"
+                   href="{% url 'dashboard' %}">
+                    Go to Dashboard →
+                </a>
+            {% else %}
+                <a class="button home-hero-button"
+                   href="{% url 'register' %}">
+                    Get Started →
+                </a>
+                <p class="home-login-link">
+                    Already have an account?
+                    <a href="{% url 'login' %}">Log in</a>
+                </p>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="home-hero-image">
+        <img src="{% static 'gym/images/gym-hero.jpg' %}"
+             alt="Modern gym equipment">
+    </div>
+
+</section>
+
+<!-- FOUR MAIN FEATURES -->
+<section class="home-details">
+
+    <div class="home-detail-card">
+        <h2>Apply Online</h2>
+        <p>Submit your gym membership application digitally.</p>
+    </div>
+
+    <div class="home-detail-card">
+        <h2>Track Status</h2>
+        <p>Follow each approval stage easily.</p>
+    </div>
+
+    <div class="home-detail-card">
+        <h2>Payment Verification</h2>
+        <p>Submit payment evidence and wait for review.</p>
+    </div>
+
+    <div class="home-detail-card">
+        <h2>Digital Membership Card</h2>
+        <p>View and download your membership card.</p>
+    </div>
+
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="home-process-section">
+
+    <div class="home-section-heading">
+        <h2>How It Works</h2>
+        <p>A simple process from application to membership activation.</p>
+    </div>
+
+    <div class="home-process-grid">
+
+        <div class="home-step">
+            <span class="home-step-number">1</span>
+            <h3>Application</h3>
+            <p>Complete your membership application.</p>
+        </div>
+
+        <div class="home-step">
+            <span class="home-step-number">2</span>
+            <h3>Payment</h3>
+            <p>Submit your payment evidence.</p>
+        </div>
+
+        <div class="home-step">
+            <span class="home-step-number">3</span>
+            <h3>Finance Review</h3>
+            <p>Finance verifies your payment.</p>
+        </div>
+
+        <div class="home-step">
+            <span class="home-step-number">4</span>
+            <h3>Student Affairs Approval</h3>
+            <p>Final review and application approval.</p>
+        </div>
+
+        <div class="home-step home-step-final">
+            <span class="home-step-number">✓</span>
+            <h3>Membership Activated</h3>
+            <p>Your digital membership card becomes available.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- DIGITAL MEMBERSHIP CARD -->
+<section class="home-card-section">
+
+    <div class="home-card-description">
+        <h2>Your Digital Membership Card</h2>
+        <p>
+            Get your digital membership card after approval.
+            Use it to access the gym facilities.
+        </p>
+    </div>
+
+    <div class="home-membership-card">
+
+        <div class="home-card-brand">
+            <img src="{% static 'gym/images/AIU-Official-Logo-01.png' %}"
+                 alt="AIU Logo">
+
+            <div>
+                <small>Albukhary International University</small>
+                <strong>AIU Gym</strong>
+            </div>
+        </div>
+
+        <div class="home-card-content">
+            <div>
+                <h3>Gym Membership</h3>
+                <p>Member Preview</p>
+            </div>
+
+            <div class="home-card-avatar">👤</div>
+        </div>
+
+        <div class="home-card-footer">
+            <span>DEMO PREVIEW</span>
+            <div class="home-card-barcode"></div>
+        </div>
+
+    </div>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

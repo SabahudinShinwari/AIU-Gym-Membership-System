@@ -37,12 +37,12 @@
                         {% csrf_token %}
                         <button class="nav-logout" type="submit">Log out</button>
                     </form>
-                {% else %}
-                    <a class="nav-cta" href="{% url 'register' %}">Create account</a>
-                    {% if request.path != '/login/' %}
-                        <a class="nav-login" href="{% url 'login' %}">Log in</a>
-                    {% endif %}
-                {% endif %}
+               {% else %}
+    {% if request.path != '/login/' %}
+        <a class="nav-login" href="{% url 'login' %}">Log in</a>
+    {% endif %}
+     <a class="nav-cta" href="{% url 'register' %}">Create account</a>
+        {% endif %} 
 
 <button type="button" id="theme-toggle" class="theme-switch-v3" role="switch" aria-checked="false" aria-label="Dark mode" title="Switch light or dark mode"><span class="theme-track"><span class="theme-sun" aria-hidden="true">☀</span><span class="theme-moon" aria-hidden="true">☾</span><span class="theme-thumb"></span></span></button>
             </nav>
