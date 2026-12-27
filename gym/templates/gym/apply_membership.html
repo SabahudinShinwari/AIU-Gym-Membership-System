@@ -2,14 +2,14 @@
 {% block title %}Apply for Membership | AIU Gym Membership System{% endblock %}
 {% block page_content %}
 <section class="card form-card">
-    <div class="page-heading"><div class="eyebrow">Membership</div><h1>{% if is_edit %}Edit Membership Application{% else %}Apply for Gym Membership{% endif %}</h1><p>Welcome, {{ request.user.username }}</p></div>
+    <div class="page-heading"><div class="eyebrow">Membership</div><h1>{% if is_edit %}Edit Membership Application{% elif is_renewal %}Renew Your Gym Membership{% else %}Apply for Gym Membership{% endif %}</h1><p>Welcome, {{ request.user.username }}</p></div>
 
     {% if error %}
         <div class="alert alert-info">{{ error }}</div>
     {% endif %}
 
     {% if is_edit %}<p class="payment-notice">Your payment is already approved. Correct the information below and resubmit without paying again.</p>{% if application.rejection_reason %}<p><strong>Correction reason:</strong> {{ application.rejection_reason }}</p>{% endif %}{% endif %}
-    <form class="application-form" method="post">
+    {% if not form_closed %}<form class="application-form" method="post">
         {% csrf_token %}
         {% if is_edit %}
             <div>
@@ -24,11 +24,11 @@
         <div class="card">
             <div class="eyebrow">Membership Plan</div>
             <h2>Monthly Membership</h2>
-            <p><strong>Fee:</strong> RM 10.00 / month</p>
+            <p><strong>Fee:</strong> RM {{ gym_settings.monthly_fee }} / month</p>
         </div>
         <input type="hidden" name="membership_type" value="{% if application %}{{ application.membership_type }}{% else %}MONTHLY{% endif %}">
-        <button type="submit">{% if is_edit %}Resubmit Application{% else %}Submit Application{% endif %}</button>
-    </form>
+        <button type="submit">{% if is_edit %}Resubmit Application{% elif is_renewal %}Renew Membership{% else %}Submit Application{% endif %}</button>
+    </form>{% endif %}
 
     <p class="actions"><a href="{% url 'dashboard' %}">Back to Dashboard</a></p>
 </section>

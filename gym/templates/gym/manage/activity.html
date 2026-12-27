@@ -1,0 +1,7 @@
+{% extends 'gym/manage/base.html' %}
+{% block manage_title %}History{% endblock %}
+{% block page_content %}
+<div class="page-heading"><h1>History</h1><p>Who did what, newest first.</p></div>
+<section class="card">{% include 'gym/manage/_activity.html' with lines=page %}</section>
+{% include 'gym/manage/_pages.html' %}
+{% endblock %}

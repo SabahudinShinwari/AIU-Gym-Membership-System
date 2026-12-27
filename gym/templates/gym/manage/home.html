@@ -1,0 +1,46 @@
+{% extends 'gym/manage/base.html' %}
+{% block page_content %}
+<div class="page-heading"><h1>Hello, {{ request.user.first_name|default:request.user.username }}</h1>
+<p>{% if todo_count %}{{ todo_count }} application{{ todo_count|pluralize }} need{{ todo_count|pluralize:"s," }} your action.{% else %}Everything is up to date. Nothing needs your action.{% endif %}</p></div>
+
+<section class="card">
+    <h2>Needs your action</h2>
+    {% if waiting %}
+    <ul class="manage-todo">
+        {% for item in waiting %}
+        <li>
+            <div><strong>{{ item.student.student_profile.full_name|default:item.student.username }}</strong>
+            <span>{{ item.stage }} · since {{ item.updated_at|date:'j M, H:i' }}</span></div>
+            <a class="button" href="{% url 'manage_application' item.pk %}">Open<span class="sr-only"> application of {{ item.student.student_profile.full_name|default:item.student.username }}</span></a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% if todo_count > 6 %}<p class="actions"><a href="{% url 'manage_applications' %}">See all {{ todo_count }}</a></p>{% endif %}
+    {% else %}<p class="empty-state">New payments and applications will appear here.</p>{% endif %}
+</section>
+
+<section class="manage-stats" aria-label="Numbers">
+    <a href="{% url 'manage_memberships' %}"><strong>{{ count_active }}</strong><span>Active members</span></a>
+    <a href="{% url 'manage_memberships' %}?show=soon"><strong>{{ count_soon }}</strong><span>Ending in 7 days</span></a>
+    <a href="{% url 'manage_students' %}"><strong>{{ count_students }}</strong><span>Students</span></a>
+    <a href="{% url 'manage_payments' %}?show=approved"><strong>RM {{ total_paid|floatformat:2 }}</strong><span>Approved payments (demo)</span></a>
+</section>
+
+<section class="card">
+    <h2>What do you want to do?</h2>
+    <div class="manage-shortcuts">
+        <a href="{% url 'manage_students' %}"><strong>Find a student</strong><span>See details, change them or give a new password</span></a>
+        <a href="{% url 'manage_student_add' %}"><strong>Add a student</strong><span>Create an account for someone</span></a>
+        <a href="{% url 'manage_memberships' %}"><strong>Extend or cancel a membership</strong><span>Change the end date of a card</span></a>
+        <a href="{% url 'manage_staff_add' %}"><strong>Add a staff member</strong><span>Finance, Student Affairs or administrator</span></a>
+        <a href="{% url 'manage_settings' %}"><strong>Change the monthly fee</strong><span>Now RM {{ gym_settings.monthly_fee }}</span></a>
+        <a href="{% url 'manage_settings' %}"><strong>Write a message to students</strong><span>{% if gym_settings.announcement %}A message is showing now{% else %}No message is showing now{% endif %}</span></a>
+    </div>
+</section>
+
+<section class="card">
+    <h2>Latest activity</h2>
+    {% include 'gym/manage/_activity.html' with lines=activity %}
+    {% if activity %}<p class="actions"><a href="{% url 'manage_activity' %}">See the full history</a></p>{% endif %}
+</section>
+{% endblock %}

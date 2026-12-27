@@ -71,6 +71,11 @@
             {% if membership and membership.status == 'EXPIRED' %}
                 <p>Your application was approved, but your gym membership has expired.</p>
                 <span class="badge badge-rejected">Membership Expired</span>
+                <div class="actions"><a class="button" href="{% url 'apply_membership' %}">Renew Membership</a></div>
+            {% elif not membership or membership.status == 'CANCELLED' %}
+                <p>Your gym membership is not active. You can apply for a new one.</p>
+                <span class="badge badge-rejected">Membership Cancelled</span>
+                <div class="actions"><a class="button" href="{% url 'apply_membership' %}">Apply Again</a></div>
             {% else %}
                 <p>Your application has been approved and your gym membership is active.</p>
                 <span class="badge badge-approved">Approved</span>
@@ -140,7 +145,7 @@
                 <a class="button card-download-v3" href="{% url 'download_membership_card_pdf' %}">Download Card (PDF)</a>
                 </div>
             {% else %}
-                <p>Your gym membership expired on {{ membership.end_date }}.</p>
+                <p>{% if membership.status == 'EXPIRED' %}Your gym membership expired on {{ membership.end_date }}.{% else %}Your gym membership was cancelled.{% endif %}</p>
                 <p><span class="badge badge-rejected">{{ membership.get_status_display }}</span></p>
                 <div class="actions"><a class="button button-secondary" href="{% url 'membership_details' %}">View Membership Details</a></div>
             {% endif %}

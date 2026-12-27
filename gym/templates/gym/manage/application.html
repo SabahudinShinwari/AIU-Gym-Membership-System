@@ -1,0 +1,77 @@
+{% extends 'gym/manage/base.html' %}
+{% block manage_title %}Application{% endblock %}
+{% block page_content %}
+<p class="manage-back"><a href="{% url 'manage_applications' %}">← Back to applications</a></p>
+<div class="page-heading"><h1>{{ profile.full_name|default:application.student.username }}</h1></div>
+
+<section class="card manage-decision">
+    <h2>{{ application.stage }}</h2>
+    <p>{{ application.next_step }}</p>
+    {% if application.rejection_reason and application.stage_key != 'approved' and application.stage_key != 'final' %}<p><strong>Reason given:</strong> {{ application.rejection_reason }}</p>{% endif %}
+    {% if application.status == 'FINANCE_REJECTED' and payment.rejection_reason %}<p><strong>Reason given:</strong> {{ payment.rejection_reason }}</p>{% endif %}
+
+    {% if application.stage_key == 'payment' %}
+        {% if payment.receipt_type %}
+            <p><strong>RM {{ payment.amount }}</strong> by {{ payment.get_payment_method_display }}, reference {{ payment.transaction_reference }}</p>
+            {% if payment.receipt_type != 'application/pdf' %}<a href="{% url 'receipt_download' payment.pk %}?view=1" target="_blank" rel="noopener"><img class="manage-receipt" src="{% url 'receipt_download' payment.pk %}?view=1" alt="Receipt from the student. Opens larger in a new tab."></a>
+            {% else %}<p><a class="button button-secondary" href="{% url 'receipt_download' payment.pk %}?view=1" target="_blank" rel="noopener">Open the receipt (PDF)</a></p>{% endif %}
+        {% else %}<p class="alert alert-info">The student did not attach a receipt.</p>{% endif %}
+        <div class="manage-choices">
+            <form method="post" action="{% url 'finance_payment_action' payment.pk 'approve' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+                <button type="submit">Approve payment</button></form>
+            {% url 'finance_payment_action' payment.pk 'reject' as reject_url %}
+            {% include 'gym/manage/_reject.html' with label='Reject payment' help='The student gets this reason by email and can send a new receipt.' %}
+        </div>
+    {% elif application.stage_key == 'final' %}
+        {% if application.corrected_full_name and application.corrected_student_id %}
+            <p class="alert alert-info">The student corrected these details. Approving saves them:<br>Name: <strong>{{ application.corrected_full_name }}</strong><br>Student ID: <strong>{{ application.corrected_student_id }}</strong></p>
+        {% endif %}
+        {% if payment.status == 'APPROVED' %}
+        <div class="manage-choices">
+            <form method="post" action="{% url 'student_affairs_application_action' application.pk 'approve' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+                <button type="submit">Approve and create card</button></form>
+            {% url 'student_affairs_application_action' application.pk 'reject' as reject_url %}
+            {% include 'gym/manage/_reject.html' with label='Reject application' help='After this you choose if the student must correct the details.' %}
+        </div>
+        {% else %}<p class="alert alert-info">There is no approved payment, so this cannot be approved yet.</p>{% endif %}
+    {% elif application.stage_key == 'decide' %}
+        <div class="manage-choices">
+            <form method="post" action="{% url 'finance_return_to_student' application.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+                <button type="submit">Ask student to correct details</button></form>
+            <form method="post" action="{% url 'finance_send_to_sa_review' application.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+                <button class="button-secondary" type="submit">Check the application again</button></form>
+        </div>
+    {% elif application.stage_key == 'move_on' %}
+        <form method="post" action="{% url 'manage_application_move_on' application.pk %}">{% csrf_token %}<button type="submit">Send to final approval</button></form>
+    {% elif application.stage_key == 'wait_correction' %}
+        <p>You can also do it for the student: <a href="{% url 'manage_student' application.student.pk %}">change the details</a>, then come back and press this button.</p>
+        <form method="post" action="{% url 'manage_application_move_on' application.pk %}">{% csrf_token %}<button class="button-secondary" type="submit">Send to final approval</button></form>
+    {% elif membership %}
+        <p>Card <strong>{{ membership.membership_number }}</strong>, {{ membership.start_date|date:'j M Y' }} to {{ membership.end_date|date:'j M Y' }}: {{ membership.get_status_display }}</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2>Student</h2>
+    <dl class="detail-list">
+        <div><dt>Full name</dt><dd>{{ profile.full_name|default:'Not available' }}</dd></div>
+        <div><dt>Student ID</dt><dd>{{ profile.student_id|default:'Not available' }}</dd></div>
+        <div><dt>Email</dt><dd>{{ application.student.email|default:'Not available' }}</dd></div>
+        <div><dt>Applied on</dt><dd>{{ application.application_date|date:'j M Y, H:i' }}</dd></div>
+    </dl>
+    {% if profile %}<a class="button button-secondary" href="{% url 'manage_student' application.student.pk %}">Open student page</a>{% endif %}
+</section>
+
+{% if payment and application.stage_key != 'payment' %}
+<section class="card">
+    <h2>Payment</h2>
+    <dl class="detail-list">
+        <div><dt>Amount</dt><dd>RM {{ payment.amount }}</dd></div>
+        <div><dt>Status</dt><dd>{{ payment.get_status_display }}</dd></div>
+        <div><dt>Method</dt><dd>{{ payment.get_payment_method_display }}</dd></div>
+        <div><dt>Reference</dt><dd>{{ payment.transaction_reference }}</dd></div>
+    </dl>
+    {% if payment.receipt_type %}<a class="button button-secondary" href="{% url 'receipt_download' payment.pk %}?view=1" target="_blank" rel="noopener">Open receipt</a>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

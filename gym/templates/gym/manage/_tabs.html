@@ -1,0 +1,5 @@
+<nav class="manage-tabs" aria-label="Filter">
+    {% for key, label, count in tabs %}
+        <a href="?show={{ key }}{% if search %}&amp;q={{ search|urlencode }}{% endif %}" {% if key == tab %}class="active" aria-current="true"{% endif %}>{{ label }} <span>{{ count }}</span></a>
+    {% endfor %}
+</nav>

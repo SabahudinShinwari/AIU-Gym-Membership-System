@@ -1,10 +1,14 @@
-# AIU Gym Membership System — 3.1 portfolio preview
+# AIU Gym Membership System — 4.0
+
+Live demo: https://aiu-gym-membership-system.vercel.app/
 
 Independent student software project inspired by Albukhary International University's gym registration workflow. **Not an official university service.** No real payments, personal documents, or real student information should be used. University branding is subject to permission before public release.
 
 ## Features
 - Django authentication and role-based student, Finance, Student Affairs and administrator access.
-- Monthly RM10 demo payment with private receipt upload, rejection and resubmission.
+- **Admin Dashboard** (`/manage/`) for non-technical administrators: approve payments and applications, manage students, memberships and staff, give new passwords, change the fee, write a message to students, download payments and see the history.
+- Monthly demo payment (RM10 by default, changed in Settings) with private receipt upload, rejection and resubmission.
+- Membership renewal after a card expires or is cancelled.
 - Two-stage review and student corrections without paying again after Finance approval.
 - Progress tracking, active/expired membership, digital membership card, QR verification and downloadable PDF.
 - Responsive-oriented light/dark UI, password visibility controls and a local rule-based conversational FAQ assistant (not generative AI).
@@ -37,17 +41,19 @@ python manage.py test
 python manage.py createsuperuser
 python manage.py runserver
 ```
-Open http://127.0.0.1:8000/. Register a fictional student and use Django admin to assign separate staff accounts to Finance and Student Affairs groups. Do not grant them superuser or Django admin access.
+Open http://127.0.0.1:8000/. Log in with the superuser account to open the Admin Dashboard. Use **Staff** to create Finance and Student Affairs accounts, and **Students** to manage student accounts. Django's technical admin stays at `/admin/` for developers.
 
-## Vercel + Neon deployment plan
-This is a proposed configuration, not a deployed or production-certified service. Vercel supports Django detection from manage.py and WSGI_APPLICATION. The Python version is pinned in `.python-version`; the existing Django settings support DATABASE_URL and STATIC_ROOT. Use a **new empty Neon PostgreSQL database** for fictional data only. Apply migrations to that database from a separate shell before first launch. Never migrate your local SQLite database or upload it to GitHub.
+## Vercel + Neon deployment
+The live demo runs on Vercel with a Neon PostgreSQL database. It is a student demonstration, not a production-certified service. The Python version is pinned in `.python-version`.
 
-Set private environment variables in Vercel: SECRET_KEY (new), DATABASE_URL (Neon, SSL required), DEBUG=False, ALLOWED_HOSTS (exact deployment hostname), CSRF_TRUSTED_ORIGINS (exact HTTPS origin), REQUIRE_RECEIPT=True, EMAIL_BACKEND=django.core.mail.backends.dummy.EmailBackend (avoid personal data in logs). Do not copy your local `.env` to GitHub. Use a separately scoped test database if running tests against PostgreSQL. Use an environment-specific secret; no public demo administrator credentials. Before allowing public write access, add abuse controls and storage quotas, verify uploads, HTTPS, cross-role authorization, expiry and QR verification from the public URL, and check hosting limits. Consider a read-only demo for public visitors.
+Each live deployment runs `vercel_build.py` first (see `vercel.json`). It applies new database migrations, and stops the deployment if they fail, so the previous version stays online. Preview deployments do not change the database. Never upload your local SQLite database to GitHub.
+
+Set private environment variables in Vercel: SECRET_KEY (new), DATABASE_URL (Neon, SSL required), DEBUG=False, ALLOWED_HOSTS (exact deployment hostname), CSRF_TRUSTED_ORIGINS (exact HTTPS origin), REQUIRE_RECEIPT=True, EMAIL_BACKEND=django.core.mail.backends.dummy.EmailBackend (avoid personal data in logs). Do not copy your local `.env` to GitHub. Use a separately scoped test database if running tests against PostgreSQL. Use an environment-specific secret; no public demo administrator credentials. Before allowing public write access, add abuse controls and storage quotas, verify uploads, HTTPS, cross-role authorization, expiry and QR verification from the public URL, and check hosting limits.
 
 Docs: https://vercel.com/changelog/zero-configuration-django-support ; https://vercel.com/docs/functions/runtimes/python ; https://neon.com/docs/introduction
 
 ## Verification status
 
-Version 3.1 passed all 38 automated tests locally. The core membership workflow was manually tested, including payment rejection, resubmission, Finance approval, Student Affairs review, student corrections, membership activation and PDF generation.
+Version 4.0 passes 63 automated tests on SQLite and PostgreSQL. They cover role access, the full application workflow, every Admin Dashboard action, renewal, emails and settings.
 
-Cloud deployment, mobile verification, live QR verification, upload abuse protection and university branding permission remain pending. The Gym Assistant is rule-based, not generative AI. This project is not an official university service or a production-certified system.
+Real email delivery, live QR verification with a phone, upload abuse protection and university branding permission remain pending. The Gym Assistant is rule-based, not generative AI. This project is not an official university service or a production-certified system.

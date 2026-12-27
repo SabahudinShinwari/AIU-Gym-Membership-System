@@ -1,0 +1,14 @@
+{% extends 'gym/manage/base.html' %}
+{% block manage_title %}Delete student{% endblock %}
+{% block page_content %}
+<section class="card form-card">
+    <h1>Delete {{ profile.full_name|default:person.username }}?</h1>
+    <p>This removes the account, applications, payments, receipts and membership card. <strong>You cannot undo this.</strong></p>
+    <p>If you only want to stop the student from logging in, go back and choose Block account.</p>
+    <form class="manage-form" method="post">{% csrf_token %}
+        <p><label for="confirm">Type <strong>{{ confirm_text }}</strong> to confirm</label><input id="confirm" name="confirm" autocomplete="off" required></p>
+        <button class="button-danger" type="submit">Delete forever</button>
+        <a class="button button-secondary" href="{% url 'manage_student' person.pk %}">Go back</a>
+    </form>
+</section>
+{% endblock %}

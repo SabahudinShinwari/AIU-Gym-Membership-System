@@ -1,0 +1,7 @@
+<form class="manage-search" method="get" role="search">
+    {% if tab %}<input type="hidden" name="show" value="{{ tab }}">{% endif %}
+    <label class="sr-only" for="manage-q">Search</label>
+    <input id="manage-q" type="search" name="q" value="{{ search }}" placeholder="Search by name, student ID or email">
+    <button type="submit">Search</button>
+    {% if search %}<a href="{{ request.path }}{% if tab %}?show={{ tab }}{% endif %}">Clear</a>{% endif %}
+</form>

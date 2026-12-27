@@ -31,14 +31,14 @@ class Version22Tests(TestCase):
 
     def test_login_redirects_by_role(self):
         for user, target in ((self.student, 'dashboard'), (self.finance, 'finance_dashboard'),
-                             (self.affairs, 'student_affairs_dashboard'), (self.admin, 'admin:index')):
+                             (self.affairs, 'student_affairs_dashboard'), (self.admin, 'manage_home')):
             with self.subTest(user=user.username):
                 self.client.logout()
                 response = self.client.post(reverse('login'), {'username': user.username, 'password': 'Test-password-22!'})
                 self.assertRedirects(response, reverse(target), fetch_redirect_response=False)
 
     def test_staff_cannot_access_student_pages_or_submit_forms(self):
-        for user, destination in ((self.finance, 'finance_dashboard'), (self.affairs, 'student_affairs_dashboard'), (self.admin, 'admin:index')):
+        for user, destination in ((self.finance, 'finance_dashboard'), (self.affairs, 'student_affairs_dashboard'), (self.admin, 'manage_home')):
             self.client.force_login(user)
             self.assertRedirects(self.client.get(reverse('dashboard')), reverse(destination), fetch_redirect_response=False)
             for url in ('apply_membership', 'edit_membership_application', 'application_status', 'make_payment',

@@ -1,0 +1,21 @@
+{% extends 'gym/base.html' %}
+{% block title %}{% block manage_title %}Admin Dashboard{% endblock %} | AIU Gym{% endblock %}
+{% block content %}
+<div class="student-shell manage-shell">
+    <aside class="student-sidebar">
+        <nav class="sidebar-nav manage-nav" aria-label="Admin menu">
+            <a href="{% url 'manage_home' %}" {% if section == 'home' %}class="active" aria-current="page"{% endif %}>Overview</a>
+            <a href="{% url 'manage_applications' %}" {% if section == 'applications' %}class="active" aria-current="page"{% endif %}>Applications{% if todo_count %} <span class="nav-count" aria-label="{{ todo_count }} need your action">{{ todo_count }}</span>{% endif %}</a>
+            <a href="{% url 'manage_students' %}" {% if section == 'students' %}class="active" aria-current="page"{% endif %}>Students</a>
+            <a href="{% url 'manage_memberships' %}" {% if section == 'memberships' %}class="active" aria-current="page"{% endif %}>Memberships</a>
+            <a href="{% url 'manage_payments' %}" {% if section == 'payments' %}class="active" aria-current="page"{% endif %}>Payments</a>
+            <a href="{% url 'manage_staff' %}" {% if section == 'staff' %}class="active" aria-current="page"{% endif %}>Staff</a>
+            <a href="{% url 'manage_settings' %}" {% if section == 'settings' %}class="active" aria-current="page"{% endif %}>Settings</a>
+            <a href="{% url 'manage_activity' %}" {% if section == 'activity' %}class="active" aria-current="page"{% endif %}>History</a>
+        </nav>
+    </aside>
+    <div class="student-main manage-main">
+        {% block page_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

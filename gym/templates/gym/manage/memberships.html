@@ -1,0 +1,20 @@
+{% extends 'gym/manage/base.html' %}
+{% block manage_title %}Memberships{% endblock %}
+{% block page_content %}
+<div class="page-heading"><h1>Memberships</h1><p>Open a member to change the end date or cancel the card.</p></div>
+{% include 'gym/manage/_tabs.html' %}
+{% include 'gym/manage/_search.html' %}
+{% if page.object_list %}
+<div class="table-wrap"><table class="manage-table">
+    <thead><tr><th>Student</th><th>Card number</th><th>Ends on</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>{% for member in page %}{% with person=member.application.student %}<tr>
+        <td data-label="Student"><strong>{{ person.student_profile.full_name|default:person.username }}</strong><small>{{ person.student_profile.student_id }}</small></td>
+        <td data-label="Card number">{{ member.membership_number }}</td>
+        <td data-label="Ends on">{{ member.end_date|date:'j M Y' }}</td>
+        <td data-label="Status"><span class="badge {% if member.status == 'ACTIVE' %}badge-active{% else %}badge-rejected{% endif %}">{{ member.get_status_display }}</span></td>
+        <td>{% if person.student_profile %}<a class="button button-secondary" href="{% url 'manage_student' person.pk %}">Open</a>{% endif %}</td>
+    </tr>{% endwith %}{% endfor %}</tbody>
+</table></div>
+{% include 'gym/manage/_pages.html' %}
+{% else %}<p class="card empty-state">{% if search %}No membership matches “{{ search }}”.{% else %}No memberships here.{% endif %}</p>{% endif %}
+{% endblock %}

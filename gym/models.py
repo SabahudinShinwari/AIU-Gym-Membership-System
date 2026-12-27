@@ -1,9 +1,68 @@
 import uuid
+from decimal import Decimal
 
-from django.db import models
+from django.core.validators import MinValueValidator
+from django.db import DatabaseError, models, transaction
 from django.db.models import Q
 from django.utils import timezone
 from django.contrib.auth.models import User
+
+
+class GymSettings(models.Model):
+    """One row of options that the admin changes from the Admin Dashboard."""
+
+    monthly_fee = models.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        default=Decimal('10.00'),
+        validators=[MinValueValidator(Decimal('1.00'))],
+    )
+    applications_open = models.BooleanField(default=True)
+    announcement = models.CharField(max_length=300, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name_plural = 'Gym settings'
+
+    @classmethod
+    def load(cls):
+        """Return the saved settings, or the defaults when nothing is saved yet."""
+        try:
+            with transaction.atomic():
+                return cls.objects.filter(pk=1).first() or cls(pk=1)
+        except DatabaseError:
+            return cls(pk=1)
+
+    def __str__(self):
+        return 'Gym settings'
+
+
+class ActivityLog(models.Model):
+    """A plain-language history of who did what."""
+
+    actor = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL, related_name='gym_actions'
+    )
+    student = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL, related_name='gym_history'
+    )
+    text = models.CharField(max_length=300)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+
+    @classmethod
+    def record(cls, actor, text, student=None):
+        """Save one line of history. A failure here never stops the real action."""
+        try:
+            with transaction.atomic():
+                cls.objects.create(actor=actor, student=student, text=text[:300])
+        except DatabaseError:
+            pass
+
+    def __str__(self):
+        return self.text
 
 
 class StudentProfile(models.Model):
@@ -42,7 +101,11 @@ class MembershipApplication(models.Model):
         ('STUDENT_CORRECTION_REQUIRED', 'Student Correction Required'),
         ('APPROVED', 'Approved'),
         ('REJECTED', 'Rejected'),
+        ('ENDED', 'Previous Membership'),
     ]
+
+    # These no longer block a student from applying again.
+    CLOSED_STATUSES = ('REJECTED', 'ENDED')
 
     MEMBERSHIP_TYPES = [
         ('MONTHLY', 'Monthly'),
@@ -90,7 +153,7 @@ class MembershipApplication(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=['student'],
-                condition=~Q(status='REJECTED'),
+                condition=~Q(status__in=['REJECTED', 'ENDED']),
                 name='one_active_application_per_student',
             )
         ]

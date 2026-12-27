@@ -1,5 +1,12 @@
 from django.contrib import admin
-from .models import MembershipApplication, Payment, Membership, StudentProfile
+from .models import ActivityLog, GymSettings, MembershipApplication, Payment, Membership, StudentProfile
+
+admin.site.register(GymSettings)
+
+
+@admin.register(ActivityLog)
+class ActivityLogAdmin(admin.ModelAdmin):
+    list_display = ('created_at', 'actor', 'student', 'text')
 
 
 @admin.register(StudentProfile)

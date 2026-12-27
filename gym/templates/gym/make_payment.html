@@ -78,7 +78,7 @@
 
         <div class="checkout-price">
             {% if application.membership_type == 'MONTHLY' %}
-                RM 10.00
+                RM {{ gym_settings.monthly_fee }}
             {% else %}
                 Payment unavailable
             {% endif %}

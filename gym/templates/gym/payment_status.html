@@ -17,7 +17,7 @@
         {% if payment.status == 'APPROVED' %}
     <div class="payment-result-v3" role="status">
         {% if membership.status == 'ACTIVE' %}<h3>Membership active</h3><p>Your payment and application are approved. Your digital membership card is ready.</p><a class="button" href="{% url 'dashboard' %}#gym-membership-card">View Membership Card</a>
-        {% elif membership.status == 'EXPIRED' %}<h3>Membership expired</h3><p>Your payment remains approved. Your membership has expired.</p><a class="button" href="{% url 'membership_details' %}">View Membership Details</a>
+        {% elif membership.status == 'EXPIRED' %}<h3>Membership expired</h3><p>Your payment remains approved. Your membership has expired.</p><a class="button" href="{% url 'apply_membership' %}">Renew Membership</a>
         {% else %}<h3>Payment approved</h3><p>No further payment is required. Check your application for the current stage.</p><a class="button" href="{% url 'application_status' %}">Track Application</a>{% endif %}
         </div>
 

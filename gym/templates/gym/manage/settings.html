@@ -1,0 +1,17 @@
+{% extends 'gym/manage/base.html' %}
+{% block manage_title %}Settings{% endblock %}
+{% block page_content %}
+<div class="page-heading"><h1>Settings</h1><p>Changes work as soon as you save them.</p></div>
+<section class="card">
+    <form class="manage-form" method="post">{% csrf_token %}
+        {% for field in form %}
+        <div class="manage-field{% if field.name == 'applications_open' %} manage-check{% endif %}">
+            {% if field.name == 'applications_open' %}{{ field }} {{ field.label_tag }}{% else %}{{ field.label_tag }} {{ field }}{% endif %}
+            <span class="helptext">{{ field.help_text }}</span>{{ field.errors }}
+        </div>
+        {% endfor %}
+        <button type="submit">Save settings</button>
+    </form>
+</section>
+<p class="helptext">For developers only: <a href="{% url 'admin:index' %}">open the technical admin</a>. You do not need it for daily work.</p>
+{% endblock %}

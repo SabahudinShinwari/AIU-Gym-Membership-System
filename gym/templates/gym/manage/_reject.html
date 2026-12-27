@@ -1,0 +1,9 @@
+<details class="manage-more">
+    <summary class="button button-danger">{{ label }}</summary>
+    <form method="post" action="{{ reject_url }}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+        <label for="reason">Why do you reject it?</label>
+        <textarea id="reason" name="rejection_reason" rows="3" required></textarea>
+        <p class="helptext">{{ help }}</p>
+        <button class="button-danger" type="submit">Confirm: {{ label|lower }}</button>
+    </form>
+</details>

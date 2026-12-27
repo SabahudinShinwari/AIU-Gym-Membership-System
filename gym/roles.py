@@ -1,7 +1,8 @@
 from functools import wraps
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
-from .models import StudentProfile
+from django.utils.functional import SimpleLazyObject
+from .models import GymSettings, StudentProfile
 
 
 def portal_roles(user):
@@ -19,7 +20,7 @@ def portal_roles(user):
 def portal_destination(user):
     roles = portal_roles(user)
     if roles['portal_admin']:
-        return 'admin:index'
+        return 'manage_home'
     if roles['portal_finance']:
         return 'finance_dashboard'
     if roles['portal_affairs']:
@@ -28,7 +29,9 @@ def portal_destination(user):
 
 
 def portal_context(request):
-    return portal_roles(request.user)
+    context = portal_roles(request.user)
+    context['gym_settings'] = SimpleLazyObject(GymSettings.load)
+    return context
 
 
 def student_required(view):
@@ -38,5 +41,17 @@ def student_required(view):
             return redirect('login')
         if not portal_roles(request.user)['portal_student']:
             return HttpResponseForbidden('This page is for registered students only.')
+        return view(request, *args, **kwargs)
+    return wrapped
+
+
+def admin_required(view):
+    """Only the gym administrator (a superuser) may open the Admin Dashboard."""
+    @wraps(view)
+    def wrapped(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect('login')
+        if not portal_roles(request.user)['portal_admin']:
+            return HttpResponseForbidden('This page is for the gym administrator only.')
         return view(request, *args, **kwargs)
     return wrapped

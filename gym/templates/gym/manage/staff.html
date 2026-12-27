@@ -1,0 +1,19 @@
+{% extends 'gym/manage/base.html' %}
+{% block manage_title %}Staff{% endblock %}
+{% block page_content %}
+<div class="page-heading manage-heading"><div><h1>Staff</h1><p>People who check payments, approve applications or run the system.</p></div>
+<a class="button" href="{% url 'manage_staff_add' %}">Add a staff member</a></div>
+<ul class="manage-people">{% for person in people %}
+    <li class="card">
+        <div><strong>{{ person.first_name|default:person.username }}</strong>{% if person == request.user %} (you){% endif %}
+        <span>{{ person.role_label }} · Username: {{ person.username }}</span>
+        {% if not person.is_active %}<span class="badge badge-rejected">Blocked</span>{% endif %}</div>
+        <div class="manage-choices">
+        {% if person == request.user %}<a class="button button-secondary" href="{% url 'password_change' %}">Change my password</a>
+        {% else %}
+            <a class="button button-secondary" href="{% url 'manage_staff_edit' person.pk %}">Edit</a>
+            <form method="post" action="{% url 'manage_account_password' person.pk %}">{% csrf_token %}<button class="button-secondary" type="submit" onclick="return confirm('Create a new password? The old password stops working.');">New password</button></form>
+            <form method="post" action="{% url 'manage_account_toggle' person.pk %}">{% csrf_token %}<button class="{% if person.is_active %}button-danger{% else %}button-secondary{% endif %}" type="submit">{% if person.is_active %}Block{% else %}Unblock{% endif %}</button></form>
+        {% endif %}</div>
+    </li>{% endfor %}</ul>
+{% endblock %}

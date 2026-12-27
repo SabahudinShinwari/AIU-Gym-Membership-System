@@ -31,14 +31,14 @@
   const faq = {
     receipt: 'Upload a fictional PDF, PNG or JPEG receipt (maximum 2 MB) on the payment page. Finance reviews the evidence. Do not upload real banking documents.',
     correction: 'When Finance returns your application for correction, select Edit Application, update your name or student ID, and resubmit. You do not pay again if the payment is approved.',
-    fee: 'The demonstration monthly membership is RM10. No real money is charged.',
+    fee: `The demonstration monthly membership is RM${log.closest('.assistant')?.dataset.fee || '10'}. No real money is charged.`,
     apply: 'Create a student account with fictional information, log in, select Apply Now, submit the application and proceed to the demo payment.',
     payment: 'Select Online Banking, Debit/Credit Card or E-Wallet, upload a sample receipt and submit. If Finance rejects payment, submit a new demo payment. If already approved, do not pay again.',
     finance: 'Finance checks the payment evidence. After payment approval, Student Affairs reviews the application.',
     affairs: 'Student Affairs reviews student information. If rejected, Finance decides whether to return it for correction or send it back for review.',
     card: 'After final approval, open your dashboard, choose View Card or Download Card (PDF). The QR code checks the current membership status. Demo cards are not valid for gym entry.',
-    expiry: 'The membership is monthly. View the exact start and expiry dates under Membership Details. Expired memberships are not active.',
-    login: 'Use your registered username and password. If you cannot access your account, contact the demo administrator. Never send your password to the assistant.',
+    expiry: 'The membership is monthly. View the exact start and expiry dates under Membership Details. When it expires, select Renew Membership on your dashboard.',
+    login: 'Use your registered username and password. If you forgot your password, ask the gym administrator for a new one. Never send your password to the assistant.',
   };
   let busy = false;
   function bubble(text, who) { const p = document.createElement('p'); p.className = who === 'user' ? 'assistant-message assistant-user' : 'assistant-message'; p.textContent = text; log.append(p); while (log.children.length > 30) log.firstElementChild.remove(); log.scrollTop = log.scrollHeight; }

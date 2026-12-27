@@ -55,14 +55,27 @@ def send_payment_decision_email(payment):
             'Your application has been sent to Student Affairs for final review.'
         )
     else:
-            subject = 'Gym payment not approved'
-            reason = payment.rejection_reason or 'No reason was provided.'
-            message = (
-                'Your gym membership payment was not approved.\n\n'
-                f'Reason: {reason}\n'
-                'Please submit a new payment through the Gym Membership System.'
-            )
+        subject = 'Gym payment not approved'
+        reason = payment.rejection_reason or 'No reason was provided.'
+        message = (
+            'Your gym membership payment was not approved.\n\n'
+            f'Reason: {reason}\n'
+            'Please submit a new payment through the Gym Membership System.'
+        )
     return _send_email(subject, message, [payment.application.student.email])
+
+
+def send_application_under_review_email(application):
+    """Tell the student about a Student Affairs rejection while Finance decides."""
+    subject = 'Gym membership application needs another check'
+    reason = application.rejection_reason or 'No reason was provided.'
+    message = (
+        'Student Affairs did not approve your gym membership application yet.\n\n'
+        f'Reason: {reason}\n\n'
+        'You do not need to do anything now. The gym office is checking it, and we will '
+        'email you if you need to correct your details. Your payment is still valid.'
+    )
+    return _send_email(subject, message, [application.student.email])
 
 
 def send_correction_required_email(application):

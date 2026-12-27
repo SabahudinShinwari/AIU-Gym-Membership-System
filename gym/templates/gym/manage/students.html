@@ -1,0 +1,19 @@
+{% extends 'gym/manage/base.html' %}
+{% block manage_title %}Students{% endblock %}
+{% block page_content %}
+<div class="page-heading manage-heading"><div><h1>Students</h1><p>{{ page.paginator.count }} student{{ page.paginator.count|pluralize }}{% if search %} found{% endif %}</p></div>
+<a class="button" href="{% url 'manage_student_add' %}">Add a student</a></div>
+{% include 'gym/manage/_search.html' %}
+{% if page.object_list %}
+<div class="table-wrap"><table class="manage-table">
+    <thead><tr><th>Student</th><th>Email</th><th>Membership</th><th><span class="sr-only">Open</span></th></tr></thead>
+    <tbody>{% for person in page %}<tr>
+        <td data-label="Student"><strong>{{ person.student_profile.full_name|default:person.username }}</strong><small>{{ person.student_profile.student_id }}</small></td>
+        <td data-label="Email">{{ person.email|default:'None' }}</td>
+        <td data-label="Membership">{% if not person.is_active %}<span class="badge badge-rejected">Account blocked</span>{% elif person.member %}<span class="badge {% if person.member.status == 'ACTIVE' %}badge-active{% else %}badge-rejected{% endif %}">{{ person.member.get_status_display }}</span><small>{% if person.member.status == 'ACTIVE' %}until {{ person.member.end_date|date:'j M Y' }}{% endif %}</small>{% elif person.current %}<span class="badge badge-{{ person.current.tone }}">{{ person.current.stage }}</span>{% else %}<span class="badge badge-review">Not applied yet</span>{% endif %}</td>
+        <td><a class="button button-secondary" href="{% url 'manage_student' person.pk %}">Open</a></td>
+    </tr>{% endfor %}</tbody>
+</table></div>
+{% include 'gym/manage/_pages.html' %}
+{% else %}<p class="card empty-state">{% if search %}No student matches “{{ search }}”.{% else %}No students yet.{% endif %}</p>{% endif %}
+{% endblock %}

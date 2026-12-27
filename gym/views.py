@@ -4,7 +4,6 @@ import re
 import uuid
 from io import BytesIO
 from datetime import date
-from decimal import Decimal
 
 from django.contrib import messages
 from django.conf import settings
@@ -19,6 +18,7 @@ from django.http import Http404, HttpResponse, HttpResponseForbidden, HttpRespon
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 import qrcode
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
@@ -27,12 +27,37 @@ from reportlab.pdfgen import canvas as pdfcanvas
 
 from .forms import StudentRegistrationForm
 from .roles import portal_roles, portal_destination, student_required
-from .models import Membership, MembershipApplication, Payment, StudentProfile
+from .models import (
+	ActivityLog, GymSettings, Membership, MembershipApplication, Payment, StudentProfile,
+)
 from .services.notifications import (
+	send_application_under_review_email,
 	send_payment_decision_email,
 	send_correction_required_email,
 	send_membership_approved_email,
 )
+
+
+def _record(request, text, student=None):
+	ActivityLog.record(request.user, text, student)
+
+
+def _next_or(request, name, **kwargs):
+	"""Go back to the page that sent the form when it is a page of this site."""
+	target = request.POST.get('next', '')
+	if target and url_has_allowed_host_and_scheme(
+		target, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+	):
+		return redirect(target)
+	return redirect(name, **kwargs)
+
+
+def _can_start_new_application(application):
+	"""A finished membership (expired or cancelled) may be renewed."""
+	if application.status != 'APPROVED':
+		return False
+	membership = Membership.objects.filter(application=application).first()
+	return membership is None or membership.refresh_expiry_status() != 'ACTIVE'
 
 
 def _membership_qr_code(request, membership):
@@ -208,15 +233,24 @@ def apply_membership(request):
 	if not request.user.is_authenticated:
 		return redirect('login')
 
+	if not GymSettings.load().applications_open:
+		return render(request, 'gym/apply_membership.html', {
+			'error': 'New gym applications are closed at the moment. Please try again later.',
+			'form_closed': True,
+		})
+
+	is_renewal = False
 	try:
 		with transaction.atomic():
 			student = User.objects.select_for_update().get(pk=request.user.pk)
-			if MembershipApplication.objects.filter(
+			previous = MembershipApplication.objects.filter(
 				student=student
-			).exclude(status='REJECTED').exists():
+			).exclude(status__in=MembershipApplication.CLOSED_STATUSES).first()
+			is_renewal = bool(previous and _can_start_new_application(previous))
+			if previous and not is_renewal:
 				return render(request, 'gym/apply_membership.html', {
 					'error': 'You already have an active or pending membership application.',
-					'membership_types': MembershipApplication.MEMBERSHIP_TYPES,
+					'form_closed': True,
 				})
 
 			if request.method == 'POST':
@@ -225,22 +259,32 @@ def apply_membership(request):
 				if membership_type not in valid_types:
 					return render(request, 'gym/apply_membership.html', {
 						'error': 'Please select a valid membership type.',
+						'is_renewal': is_renewal,
 						'membership_types': MembershipApplication.MEMBERSHIP_TYPES,
 					})
 
+				if is_renewal:
+					previous.status = 'ENDED'
+					previous.save(update_fields=['status', 'updated_at'])
 				MembershipApplication.objects.create(
 					student=student,
 					membership_type=membership_type,
 					status='PENDING_PAYMENT'
 				)
+				_record(
+					request,
+					'Started a membership renewal' if is_renewal else 'Applied for a membership',
+					student,
+				)
 				return redirect('application_status')
 	except IntegrityError:
 		return render(request, 'gym/apply_membership.html', {
 			'error': 'You already have an active or pending membership application.',
-			'membership_types': MembershipApplication.MEMBERSHIP_TYPES,
+			'form_closed': True,
 		})
 
 	return render(request, 'gym/apply_membership.html', {
+		'is_renewal': is_renewal,
 		'membership_types': MembershipApplication.MEMBERSHIP_TYPES,
 	})
 
@@ -315,6 +359,7 @@ def edit_membership_application(request):
 			'status',
 			'updated_at',
 		])
+		_record(request, 'Corrected the application and sent it again', request.user)
 		return redirect('application_status')
 
 	return render(request, 'gym/apply_membership.html', {
@@ -352,7 +397,7 @@ def membership_details(request):
 
 	membership = Membership.objects.filter(
 		application__student=request.user
-	).select_related('application__student').order_by('-start_date').first()
+	).select_related('application__student').order_by('-start_date', '-id').first()
 	if membership:
 		membership.refresh_expiry_status()
 	return render(request, 'gym/membership_details.html', {
@@ -368,12 +413,10 @@ def download_membership_card_pdf(request):
 	if not request.user.is_authenticated:
 		return redirect('login')
 
-	membership = get_object_or_404(
-		Membership.objects.select_related('application'),
+	membership = Membership.objects.select_related('application').filter(
 		application__student=request.user
-	)
-	membership.refresh_expiry_status()
-	if membership.status != 'ACTIVE':
+	).order_by('-start_date', '-id').first()
+	if not membership or membership.refresh_expiry_status() != 'ACTIVE':
 		raise Http404('An active membership is required to download a card.')
 	student_profile = get_object_or_404(StudentProfile, user=request.user)
 	response = HttpResponse(
@@ -441,13 +484,8 @@ def make_payment(request):
 				except ValueError as exc:
 				    return render(request, 'gym/make_payment.html', {'application': application, 'payment_methods': Payment.PAYMENT_METHODS,
 					'receipt_required': settings.REQUIRE_RECEIPT, 'error': str(exc)})
-				fees = {
-					'MONTHLY': Decimal('10.00'),
-				}
-				if application.membership_type not in fees:
-					return redirect('application_status')
 				payment_data = {
-					'amount': fees[application.membership_type],
+					'amount': GymSettings.load().monthly_fee,
 					'receipt': receipt,
 					'receipt_type': receipt_type,
 					'payment_method': payment_method,
@@ -467,6 +505,7 @@ def make_payment(request):
 					application.status = 'PENDING_PAYMENT'
 					application.rejection_reason = None
 					application.save(update_fields=['status', 'rejection_reason', 'updated_at'])
+				_record(request, f"Sent a payment of RM {payment_data['amount']} for checking", request.user)
 				return redirect('payment_status')
 	except IntegrityError:
 		return redirect('payment_status')
@@ -557,16 +596,20 @@ def finance_return_to_student(request, application_id):
 		)
 		if application.status != 'SA_REJECTED_PENDING_FINANCE':
 			messages.error(request, 'This application is not awaiting Finance review.')
-			return redirect('finance_dashboard')
+			return _next_or(request, 'finance_dashboard')
 
 		application.status = 'STUDENT_CORRECTION_REQUIRED'
 		application.save(update_fields=['status', 'updated_at'])
+		_record(request, 'Asked the student to correct the application', application.student)
+		transaction.on_commit(
+			lambda application=application: send_correction_required_email(application)
+		)
 		messages.success(
 			request,
 			'Application returned to the student for correction. The approved payment remains unchanged.'
 		)
 
-	return redirect('finance_payment_detail', payment_id=application.payment.id)
+	return _next_or(request, 'finance_payment_detail', payment_id=application.payment.id)
 
 
 @user_passes_test(is_finance_user, login_url='login')
@@ -581,16 +624,17 @@ def finance_send_to_sa_review(request, application_id):
 		)
 		if application.status != 'SA_REJECTED_PENDING_FINANCE':
 			messages.error(request, 'This application is not awaiting Finance review.')
-			return redirect('finance_dashboard')
+			return _next_or(request, 'finance_dashboard')
 
 		application.status = 'SA_REVIEW'
 		application.save(update_fields=['status', 'updated_at'])
+		_record(request, 'Sent the application back to Student Affairs', application.student)
 
 	messages.success(
 		request,
 		'Application sent back to Student Affairs for review. The approved payment remains unchanged.'
 	)
-	return redirect('finance_payment_detail', payment_id=application.payment.id)
+	return _next_or(request, 'finance_payment_detail', payment_id=application.payment.id)
 
 
 @user_passes_test(is_finance_user, login_url='login')
@@ -608,7 +652,7 @@ def finance_payment_action(request, payment_id, action):
 				request,
 				f'Payment is already {payment.get_status_display().lower()}.'
 			)
-			return redirect('finance_payment_detail', payment_id=payment.id)
+			return _next_or(request, 'finance_payment_detail', payment_id=payment.id)
 
 		if action == 'approve':
 			payment.status = 'APPROVED'
@@ -619,18 +663,23 @@ def finance_payment_action(request, payment_id, action):
 			rejection_reason = request.POST.get('rejection_reason', '').strip()
 			if not rejection_reason:
 				messages.error(request, 'A rejection reason is required.')
-				return redirect('finance_payment_detail', payment_id=payment.id)
+				return _next_or(request, 'finance_payment_detail', payment_id=payment.id)
 			payment.status = 'REJECTED'
 			payment.rejection_reason = rejection_reason
 			payment.application.status = 'FINANCE_REJECTED'
 			message = 'Payment rejected.'
 		else:
 			messages.error(request, 'Invalid payment action.')
-			return redirect('finance_payment_detail', payment_id=payment.id)
+			return _next_or(request, 'finance_payment_detail', payment_id=payment.id)
 
 		payment.reviewed_at = timezone.now()
 		payment.save(update_fields=['status', 'reviewed_at', 'rejection_reason'])
 		payment.application.save(update_fields=['status', 'updated_at'])
+		_record(
+			request,
+			'Approved the payment' if action == 'approve' else f'Rejected the payment: {payment.rejection_reason}',
+			payment.application.student,
+		)
 
 		if action == 'reject':
 			transaction.on_commit(
@@ -638,7 +687,7 @@ def finance_payment_action(request, payment_id, action):
 			)
 
 	messages.warning(request, message) if action == 'reject' else messages.success(request, message)
-	return redirect('finance_payment_detail', payment_id=payment.id)
+	return _next_or(request, 'finance_payment_detail', payment_id=payment.id)
 
 
 @user_passes_test(is_student_affairs_user, login_url='login')
@@ -700,7 +749,8 @@ def student_affairs_application_action(request, application_id, action):
 				request,
 				f'Application is already {application.get_status_display().lower()}.'
 			)
-			return redirect(
+			return _next_or(
+				request,
 				'student_affairs_application_detail',
 				application_id=application.id
 			)
@@ -714,7 +764,8 @@ def student_affairs_application_action(request, application_id, action):
 					request,
 					'An approved payment is required before approving this application.',
 				)
-				return redirect(
+				return _next_or(
+					request,
 					'student_affairs_application_detail',
 					application_id=application.id
 				)
@@ -754,7 +805,8 @@ def student_affairs_application_action(request, application_id, action):
 			rejection_reason = request.POST.get('rejection_reason', '').strip()
 			if not rejection_reason:
 				messages.error(request, 'A rejection reason is required.')
-				return redirect(
+				return _next_or(
+					request,
 					'student_affairs_application_detail',
 					application_id=application.id
 				)
@@ -765,20 +817,34 @@ def student_affairs_application_action(request, application_id, action):
 				application.status = 'REJECTED'
 			application.rejection_reason = rejection_reason
 			message = 'Membership application rejected.'
+			# Finance decides next, so do not ask the student for changes yet.
+			notify = (
+				send_application_under_review_email
+				if application.status == 'SA_REJECTED_PENDING_FINANCE'
+				else send_correction_required_email
+			)
 			transaction.on_commit(
-				lambda application=application: send_correction_required_email(application)
+				lambda application=application: notify(application)
 			)
 		else:
 			messages.error(request, 'Invalid application action.')
-			return redirect(
+			return _next_or(
+				request,
 				'student_affairs_application_detail',
 				application_id=application.id
 			)
 
 		application.save(update_fields=['status', 'rejection_reason', 'updated_at'])
+		_record(
+			request,
+			f'Approved the membership {membership.membership_number}' if action == 'approve'
+			else f'Rejected the application: {application.rejection_reason}',
+			application.student,
+		)
 
 	messages.warning(request, message) if action == 'reject' else messages.success(request, message)
-	return redirect(
+	return _next_or(
+		request,
 		'student_affairs_application_detail',
 		application_id=application.id
 	)
@@ -815,7 +881,8 @@ def receipt_download(request, payment_id):
         raise Http404
     ext = {'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png'}[payment.receipt_type]
     response = HttpResponse(bytes(payment.receipt), content_type=payment.receipt_type)
-    response['Content-Disposition'] = f'attachment; filename="receipt-{payment.pk}.{ext}"'
+    disposition = 'inline' if request.GET.get('view') else 'attachment'
+    response['Content-Disposition'] = f'{disposition}; filename="receipt-{payment.pk}.{ext}"'
     response['Cache-Control'] = 'private, no-store'
     response['X-Content-Type-Options'] = 'nosniff'
     return response

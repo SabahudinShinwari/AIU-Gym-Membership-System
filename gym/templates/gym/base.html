@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}AIU Gym Membership System{% endblock %}</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'gym/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'gym/css/style.css' %}?v=4.0">
 </head>
 <body>
     <header class="site-header">
@@ -21,9 +21,7 @@
                 {% if user.is_authenticated %}
                     {% if portal_student %}<a href="{% url 'dashboard' %}">Dashboard</a>{% endif %}
                     {% if user.is_superuser %}
-                        <a href="{% url 'finance_dashboard' %}">Finance</a>
-                        <a href="{% url 'student_affairs_dashboard' %}">Student Affairs</a>
-                        <a href="/admin/">Admin</a>
+                        <a href="{% url 'manage_home' %}">Admin Dashboard</a>
                     {% else %}
                         {% for group in user.groups.all %}
                             {% if group.name == 'Finance' %}
@@ -33,6 +31,7 @@
                             {% endif %}
                         {% endfor %}
                     {% endif %}
+                    <a href="{% url 'password_change' %}">Change password</a>
                     <form method="post" action="{% url 'logout' %}">
                         {% csrf_token %}
                         <button class="nav-logout" type="submit">Log out</button>
@@ -52,6 +51,7 @@
     <main class="page-shell">
         <div class="demo-banner">Independent educational demonstration — not an official university service. Use fictional information only.</div>
         <div class="container">
+            {% if gym_settings.announcement and not portal_admin %}<p class="gym-announcement" role="status">{{ gym_settings.announcement }}</p>{% endif %}
             {% if messages %}
                 <div class="messages" aria-live="polite">
                     {% for message in messages %}
@@ -69,5 +69,5 @@
             <span>Independent student project · Demonstration only</span>
         </div>
     </footer>
-{% if not user.is_authenticated or portal_student %}<details class="assistant assistant-v3"><summary>Gym Assistant</summary><div class="assistant-body"><p class="assistant-intro">Ask a question about your demo membership.</p><div class="assistant-quick"><button type="button" data-answer="status" data-url="{% url 'assistant_status' %}">My status</button><button type="button" data-answer="receipt">Receipt help</button><button type="button" data-answer="correction">Corrections</button></div><div id="assistant-log" class="assistant-log" role="log" aria-live="polite" aria-label="Conversation"><p class="assistant-message">Hi! Ask me about applying, payment, corrections, membership or QR verification.</p></div><form id="assistant-form"><label class="sr-only" for="assistant-input">Your question</label><input id="assistant-input" maxlength="240" placeholder="Type your question…" autocomplete="off" required><button type="submit">Send</button></form><small>Rule-based conversational demo · No external AI or personal data needed.</small></div></details>{% endif %}<script src="{% static 'gym/app.js' %}" defer></script></body>
+{% if not user.is_authenticated or portal_student %}<details class="assistant assistant-v3" data-fee="{{ gym_settings.monthly_fee }}"><summary>Gym Assistant</summary><div class="assistant-body"><p class="assistant-intro">Ask a question about your demo membership.</p><div class="assistant-quick"><button type="button" data-answer="status" data-url="{% url 'assistant_status' %}">My status</button><button type="button" data-answer="receipt">Receipt help</button><button type="button" data-answer="correction">Corrections</button></div><div id="assistant-log" class="assistant-log" role="log" aria-live="polite" aria-label="Conversation"><p class="assistant-message">Hi! Ask me about applying, payment, corrections, membership or QR verification.</p></div><form id="assistant-form"><label class="sr-only" for="assistant-input">Your question</label><input id="assistant-input" maxlength="240" placeholder="Type your question…" autocomplete="off" required><button type="submit">Send</button></form><small>Rule-based conversational demo · No external AI or personal data needed.</small></div></details>{% endif %}<script src="{% static 'gym/app.js' %}?v=4.0" defer></script></body>
 </html>

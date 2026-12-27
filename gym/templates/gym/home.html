@@ -11,8 +11,8 @@
 
     {% if portal_admin %}
         <h1>Administration</h1>
-        <p>Manage accounts and system records.</p>
-        <a class="button" href="{% url 'admin:index' %}">Open Admin</a>
+        <p>Manage students, payments, memberships and staff.</p>
+        <a class="button" href="{% url 'manage_home' %}">Open Admin Dashboard</a>
 
     {% elif portal_finance %}
         <h1>Finance Portal</h1>

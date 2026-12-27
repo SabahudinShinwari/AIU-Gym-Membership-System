@@ -1,0 +1,54 @@
+{% extends 'gym/manage/base.html' %}
+{% block manage_title %}Student{% endblock %}
+{% block page_content %}
+<p class="manage-back"><a href="{% url 'manage_students' %}">← Back to students</a></p>
+<div class="page-heading"><h1>{{ profile.full_name|default:person.username }}</h1><p>Username: {{ person.username }} · Joined {{ person.date_joined|date:'j M Y' }}</p></div>
+{% if not person.is_active %}<p class="message message-warning">This account is blocked. The student cannot log in.</p>{% endif %}
+
+<section class="card">
+    <h2>Membership</h2>
+    {% if member %}
+        <p><span class="badge {% if member.status == 'ACTIVE' %}badge-active{% else %}badge-rejected{% endif %}">{{ member.get_status_display }}</span> Card <strong>{{ member.membership_number }}</strong>, {{ member.start_date|date:'j M Y' }} to <strong>{{ member.end_date|date:'j M Y' }}</strong></p>
+        {% if member.application.status == 'ENDED' %}<p>The student is renewing. See the new application below.</p>
+        {% else %}
+        <div class="manage-choices">
+            {% if member.status == 'CANCELLED' %}
+                <form method="post" action="{% url 'manage_membership_action' member.pk 'restore' %}">{% csrf_token %}<button type="submit">Turn membership on again</button></form>
+            {% else %}
+                <form method="post" action="{% url 'manage_membership_action' member.pk 'extend' %}">{% csrf_token %}<button type="submit">Add 1 month</button></form>
+            {% endif %}
+            <details class="manage-more"><summary class="button button-secondary">Choose end date</summary>
+                <form method="post" action="{% url 'manage_membership_action' member.pk 'date' %}">{% csrf_token %}
+                    <label for="end-date">New end date</label><input id="end-date" type="date" name="end_date" min="{{ member.start_date|date:'Y-m-d' }}" value="{{ member.end_date|date:'Y-m-d' }}" required>
+                    <button type="submit">Save date</button></form></details>
+            {% if member.status == 'ACTIVE' %}<form method="post" action="{% url 'manage_membership_action' member.pk 'cancel' %}">{% csrf_token %}<button class="button-danger" type="submit" onclick="return confirm('Cancel this membership? The card stops working. You can turn it on again later.');">Cancel membership</button></form>{% endif %}
+        </div>
+        {% endif %}
+    {% else %}<p>No membership card yet.</p>{% endif %}
+</section>
+
+<section class="card">
+    <h2>Change details</h2>
+    <form class="manage-form" method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save details</button></form>
+</section>
+
+<section class="card">
+    <h2>Applications and payments</h2>
+    {% if history %}<ul class="manage-todo">{% for item in history %}
+        <li><div><strong>{{ item.stage }}</strong><span>Applied {{ item.application_date|date:'j M Y' }}{% if item.payment %} · RM {{ item.payment.amount }}, {{ item.payment.get_status_display|lower }}{% endif %}</span></div>
+        <a class="button button-secondary" href="{% url 'manage_application' item.pk %}">Open</a></li>{% endfor %}</ul>
+    {% else %}<p>This student has not applied yet.</p>{% endif %}
+</section>
+
+<section class="card">
+    <h2>Account</h2>
+    <div class="manage-choices">
+        <form method="post" action="{% url 'manage_account_password' person.pk %}">{% csrf_token %}<button class="button-secondary" type="submit" onclick="return confirm('Create a new password? The old password stops working.');">Give a new password</button></form>
+        <form method="post" action="{% url 'manage_account_toggle' person.pk %}">{% csrf_token %}<button class="button-secondary" type="submit">{% if person.is_active %}Block account{% else %}Unblock account{% endif %}</button></form>
+        <a class="button button-danger" href="{% url 'manage_student_delete' person.pk %}">Delete student…</a>
+    </div>
+    <p class="helptext">Blocking stops the student from logging in and keeps all records. Deleting removes everything.</p>
+</section>
+
+<section class="card"><h2>History</h2>{% include 'gym/manage/_activity.html' with lines=activity hide_student=True %}</section>
+{% endblock %}

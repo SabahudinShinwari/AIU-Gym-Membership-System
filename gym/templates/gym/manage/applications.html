@@ -1,0 +1,19 @@
+{% extends 'gym/manage/base.html' %}
+{% block manage_title %}Applications{% endblock %}
+{% block page_content %}
+<div class="page-heading"><h1>Applications</h1><p>Open an application to see it and decide.</p></div>
+{% include 'gym/manage/_tabs.html' %}
+{% include 'gym/manage/_search.html' %}
+{% if page.object_list %}
+<div class="table-wrap"><table class="manage-table">
+    <thead><tr><th>Student</th><th>What is happening</th><th>Last change</th><th><span class="sr-only">Open</span></th></tr></thead>
+    <tbody>{% for item in page %}<tr>
+        <td data-label="Student"><strong>{{ item.student.student_profile.full_name|default:item.student.username }}</strong><small>{{ item.student.student_profile.student_id }}</small></td>
+        <td data-label="What is happening"><span class="badge badge-{{ item.tone }}">{{ item.stage }}</span></td>
+        <td data-label="Last change">{{ item.updated_at|date:'j M Y, H:i' }}</td>
+        <td><a class="button{% if item.tone != 'pending' and item.stage_key != 'decide' %} button-secondary{% endif %}" href="{% url 'manage_application' item.pk %}">Open</a></td>
+    </tr>{% endfor %}</tbody>
+</table></div>
+{% include 'gym/manage/_pages.html' %}
+{% else %}<p class="card empty-state">{% if search %}No application matches “{{ search }}”.{% elif tab == 'todo' %}Nothing needs your action.{% else %}No applications here.{% endif %}</p>{% endif %}
+{% endblock %}

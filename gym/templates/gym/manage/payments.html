@@ -1,0 +1,21 @@
+{% extends 'gym/manage/base.html' %}
+{% block manage_title %}Payments{% endblock %}
+{% block page_content %}
+<div class="page-heading manage-heading"><div><h1>Payments</h1><p>Approved in this list: <strong>RM {{ total|floatformat:2 }}</strong> (demo money)</p></div>
+<a class="button button-secondary" href="{% url 'manage_payments_export' %}?show={{ tab }}{% if search %}&amp;q={{ search|urlencode }}{% endif %}">Download for Excel</a></div>
+{% include 'gym/manage/_tabs.html' %}
+{% include 'gym/manage/_search.html' %}
+{% if page.object_list %}
+<div class="table-wrap"><table class="manage-table">
+    <thead><tr><th>Student</th><th>Amount</th><th>Date</th><th>Status</th><th><span class="sr-only">Open</span></th></tr></thead>
+    <tbody>{% for payment in page %}{% with person=payment.application.student %}<tr>
+        <td data-label="Student"><strong>{{ person.student_profile.full_name|default:person.username }}</strong><small>{{ payment.transaction_reference }}</small></td>
+        <td data-label="Amount">RM {{ payment.amount }}<small>{{ payment.get_payment_method_display }}</small></td>
+        <td data-label="Date">{{ payment.payment_date|date:'j M Y, H:i' }}</td>
+        <td data-label="Status"><span class="badge badge-{{ payment.status|lower }}">{% if payment.status == 'PENDING' %}To check{% else %}{{ payment.get_status_display }}{% endif %}</span></td>
+        <td><a class="button{% if payment.status != 'PENDING' %} button-secondary{% endif %}" href="{% url 'manage_application' payment.application.pk %}">{% if payment.status == 'PENDING' %}Check{% else %}Open{% endif %}</a></td>
+    </tr>{% endwith %}{% endfor %}</tbody>
+</table></div>
+{% include 'gym/manage/_pages.html' %}
+{% else %}<p class="card empty-state">{% if search %}No payment matches “{{ search }}”.{% else %}No payments here.{% endif %}</p>{% endif %}
+{% endblock %}

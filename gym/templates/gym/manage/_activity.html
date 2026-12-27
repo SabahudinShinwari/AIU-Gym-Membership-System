@@ -1,0 +1,11 @@
+<ul class="manage-activity">
+    {% for line in lines %}
+        <li>
+            <div><strong>{{ line.text }}</strong>
+            <span>{% if line.student and not hide_student %}Student: <a href="{% url 'manage_student' line.student.pk %}">{{ line.student.student_profile.full_name|default:line.student.username }}</a> · {% endif %}By {% if line.actor %}{{ line.actor.first_name|default:line.actor.username }}{% else %}a deleted account{% endif %}</span></div>
+            <time datetime="{{ line.created_at|date:'c' }}">{{ line.created_at|date:'j M Y, H:i' }}</time>
+        </li>
+    {% empty %}
+        <li class="empty-state">Nothing here yet. New actions will appear here.</li>
+    {% endfor %}
+</ul>
