@@ -1,7 +1,28 @@
 {% extends 'gym/manage/base.html' %}
 {% block page_content %}
 <div class="page-heading"><h1>Hello, {{ request.user.first_name|default:request.user.username }}</h1>
-<p>{% if todo_count %}{{ todo_count }} application{{ todo_count|pluralize }} need{{ todo_count|pluralize:"s," }} your action.{% else %}Everything is up to date. Nothing needs your action.{% endif %}</p></div>
+<p>{% if todo_count %}{{ todo_count }} application{{ todo_count|pluralize }} need{{ todo_count|pluralize:"s," }} your action.{% elif password_count %}{{ password_count }} {{ password_count|pluralize:"person,people" }} forgot the password.{% else %}Everything is up to date. Nothing needs your action.{% endif %}</p></div>
+
+{% if password_requests %}
+<section class="card manage-decision">
+    <h2>Forgot password</h2>
+    <p>Check that you are talking to the right person, for example with the student card. Then give the new password only to that person.</p>
+    <ul class="manage-todo">
+        {% for item in password_requests %}{% with name=item.user.student_profile.full_name|default:item.user.first_name|default:item.user.username %}
+        <li>
+            <div><strong>{{ name }}</strong>
+            <span>{% if item.user.student_profile %}{{ item.user.student_profile.student_id }}{% else %}Staff, username {{ item.user.username }}{% endif %} · asked {{ item.created_at|date:'j M, H:i' }}</span></div>
+            <div class="manage-choices">
+                {% if item.user == request.user %}<span>This is your own account.</span>{% else %}
+                <form method="post" action="{% url 'manage_account_password' item.user.pk %}">{% csrf_token %}<button type="submit" onclick="return confirm('Create a new password? The old password stops working.');">Give new password<span class="sr-only"> to {{ name }}</span></button></form>{% endif %}
+                <form method="post" action="{% url 'manage_password_request_remove' item.user.pk %}">{% csrf_token %}<button class="button-secondary" type="submit">Remove<span class="sr-only"> request of {{ name }}</span></button></form>
+            </div>
+        </li>{% endwith %}
+        {% endfor %}
+    </ul>
+    {% if password_count > 20 %}<p>The first 20 of {{ password_count }} are shown.</p>{% endif %}
+</section>
+{% endif %}
 
 <section class="card">
     <h2>Needs your action</h2>

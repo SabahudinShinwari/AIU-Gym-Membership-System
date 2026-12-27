@@ -19,7 +19,8 @@ from .forms import (
     AdminNewStudentForm, AdminStudentForm, GymSettingsForm, NewStaffForm, StaffForm,
 )
 from .models import (
-    ActivityLog, GymSettings, Membership, MembershipApplication, Payment, StudentProfile,
+    ActivityLog, GymSettings, Membership, MembershipApplication, PasswordRequest, Payment,
+    StudentProfile,
 )
 from .roles import admin_required
 from .views import _add_one_month
@@ -83,7 +84,8 @@ def _render(request, template, section, context=None):
     _expire_old_memberships()
     todo = MembershipApplication.objects.filter(NEEDS_ADMIN).count()
     return render(request, f'gym/manage/{template}.html', {
-        'section': section, 'todo_count': todo, **(context or {}),
+        'section': section, 'todo_count': todo,
+        'password_count': PasswordRequest.objects.count(), **(context or {}),
     })
 
 
@@ -136,6 +138,7 @@ def home(request):
         'count_soon': soon.count(),
         'total_paid': Payment.objects.filter(status='APPROVED').aggregate(total=Sum('amount'))['total'] or 0,
         'waiting': waiting,
+        'password_requests': PasswordRequest.objects.select_related('user__student_profile')[:20],
         'activity': ActivityLog.objects.select_related('actor', 'student__student_profile')[:6],
     })
 
@@ -322,12 +325,26 @@ def account_password(request, user_id):
     password = _temporary_password()
     person.set_password(password)
     person.save(update_fields=['password'])
+    PasswordRequest.objects.filter(user=person).delete()
     is_student = _is_student(person)
     _log(request, f'Gave a new password to {person.first_name or person.username}', person if is_student else None)
     return _show_password(
         request, 'students' if is_student else 'staff', person, password,
         'manage_students' if is_student else 'manage_staff',
     )
+
+
+@admin_required
+@require_POST
+def password_request_remove(request, user_id):
+    waiting = PasswordRequest.objects.filter(user_id=user_id).select_related('user').first()
+    if waiting:
+        person = waiting.user
+        waiting.delete()
+        name = person.first_name or person.username
+        _log(request, f'Removed the password request of {name}', person if _is_student(person) else None)
+        messages.success(request, f'Request removed. The password of {name} did not change.')
+    return redirect('manage_home')
 
 
 @admin_required

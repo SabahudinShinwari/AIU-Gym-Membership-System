@@ -25,10 +25,11 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas as pdfcanvas
 
-from .forms import StudentRegistrationForm
+from .forms import ForgotPasswordForm, StudentRegistrationForm
 from .roles import portal_roles, portal_destination, student_required
 from .models import (
-	ActivityLog, GymSettings, Membership, MembershipApplication, Payment, StudentProfile,
+	ActivityLog, GymSettings, Membership, MembershipApplication, PasswordRequest, Payment,
+	StudentProfile,
 )
 from .services.notifications import (
 	send_application_under_review_email,
@@ -187,6 +188,21 @@ def register(request):
 		form = StudentRegistrationForm()
 
 	return render(request, 'gym/register.html', {'form': form})
+
+
+def forgot_password(request):
+	"""Ask the administrator for a new password. The answer is the same for every name."""
+	form = ForgotPasswordForm(request.POST or None)
+	if request.method == 'POST' and form.is_valid():
+		person = form.find_user()
+		if person:
+			PasswordRequest.objects.get_or_create(user=person)
+		return redirect('forgot_password_done')
+	return render(request, 'gym/forgot_password.html', {'form': form})
+
+
+def forgot_password_done(request):
+	return render(request, 'gym/forgot_password_done.html')
 
 
 class GymLoginView(LoginView):

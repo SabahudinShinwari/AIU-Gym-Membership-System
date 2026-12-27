@@ -1,4 +1,4 @@
-# AIU Gym Membership System — 4.0
+# AIU Gym Membership System — 4.1
 
 Live demo: https://aiu-gym-membership-system.vercel.app/
 
@@ -8,6 +8,7 @@ Independent student software project inspired by Albukhary International Univers
 - Django authentication and role-based student, Finance, Student Affairs and administrator access.
 - **Admin Dashboard** (`/manage/`) for non-technical administrators: approve payments and applications, manage students, memberships and staff, give new passwords, change the fee, write a message to students, download payments and see the history.
 - Monthly demo payment (RM10 by default, changed in Settings) with private receipt upload, rejection and resubmission.
+- "Forgot your password?" on the login page sends a request to the administrator, who checks the person and gives a new password.
 - Membership renewal after a card expires or is cancelled.
 - Two-stage review and student corrections without paying again after Finance approval.
 - Progress tracking, active/expired membership, digital membership card, QR verification and downloadable PDF.

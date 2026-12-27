@@ -74,6 +74,23 @@ class StudentRegistrationForm(UserCreationForm):
         return user
 
 
+class ForgotPasswordForm(forms.Form):
+    login = forms.CharField(
+        max_length=150, label='Student ID or username', help_text='Example: AIU123456',
+        widget=forms.TextInput(attrs={'autofocus': True, 'autocomplete': 'username'}),
+    )
+
+    def find_user(self):
+        """Return the active account, or None. Never tell the visitor which one it was."""
+        text = self.cleaned_data['login'].strip()
+        people = User.objects.filter(is_active=True)
+        return (
+            people.filter(student_profile__student_id__iexact=text).first()
+            or people.filter(username=text).first()
+            or people.filter(username__iexact=text).first()
+        )
+
+
 class _UsernameMixin:
     def clean_username(self):
         username = self.cleaned_data['username'].strip()

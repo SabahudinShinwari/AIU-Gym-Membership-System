@@ -65,6 +65,19 @@ class ActivityLog(models.Model):
         return self.text
 
 
+class PasswordRequest(models.Model):
+    """A person who forgot the password. The row is deleted when the admin is done."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='password_request')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f'{self.user.username} forgot the password'
+
+
 class StudentProfile(models.Model):
 
     user = models.OneToOneField(

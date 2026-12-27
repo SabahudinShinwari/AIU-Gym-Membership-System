@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}AIU Gym Membership System{% endblock %}</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'gym/css/style.css' %}?v=4.0">
+    <link rel="stylesheet" href="{% static 'gym/css/style.css' %}?v=4.1">
 </head>
 <body>
     <header class="site-header">
@@ -69,5 +69,5 @@
             <span>Independent student project · Demonstration only</span>
         </div>
     </footer>
-{% if not user.is_authenticated or portal_student %}<details class="assistant assistant-v3" data-fee="{{ gym_settings.monthly_fee }}"><summary>Gym Assistant</summary><div class="assistant-body"><p class="assistant-intro">Ask a question about your demo membership.</p><div class="assistant-quick"><button type="button" data-answer="status" data-url="{% url 'assistant_status' %}">My status</button><button type="button" data-answer="receipt">Receipt help</button><button type="button" data-answer="correction">Corrections</button></div><div id="assistant-log" class="assistant-log" role="log" aria-live="polite" aria-label="Conversation"><p class="assistant-message">Hi! Ask me about applying, payment, corrections, membership or QR verification.</p></div><form id="assistant-form"><label class="sr-only" for="assistant-input">Your question</label><input id="assistant-input" maxlength="240" placeholder="Type your question…" autocomplete="off" required><button type="submit">Send</button></form><small>Rule-based conversational demo · No external AI or personal data needed.</small></div></details>{% endif %}<script src="{% static 'gym/app.js' %}?v=4.0" defer></script></body>
+{% if not user.is_authenticated or portal_student %}<details class="assistant assistant-v3" data-fee="{{ gym_settings.monthly_fee }}"><summary>Gym Assistant</summary><div class="assistant-body"><p class="assistant-intro">Ask a question about your demo membership.</p><div class="assistant-quick"><button type="button" data-answer="status" data-url="{% url 'assistant_status' %}">My status</button><button type="button" data-answer="receipt">Receipt help</button><button type="button" data-answer="correction">Corrections</button></div><div id="assistant-log" class="assistant-log" role="log" aria-live="polite" aria-label="Conversation"><p class="assistant-message">Hi! Ask me about applying, payment, corrections, membership or QR verification.</p></div><form id="assistant-form"><label class="sr-only" for="assistant-input">Your question</label><input id="assistant-input" maxlength="240" placeholder="Type your question…" autocomplete="off" required><button type="submit">Send</button></form><small>Rule-based conversational demo · No external AI or personal data needed.</small></div></details>{% endif %}<script src="{% static 'gym/app.js' %}?v=4.1" defer></script></body>
 </html>

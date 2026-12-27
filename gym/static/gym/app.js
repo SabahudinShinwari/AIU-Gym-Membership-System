@@ -38,7 +38,7 @@
     affairs: 'Student Affairs reviews student information. If rejected, Finance decides whether to return it for correction or send it back for review.',
     card: 'After final approval, open your dashboard, choose View Card or Download Card (PDF). The QR code checks the current membership status. Demo cards are not valid for gym entry.',
     expiry: 'The membership is monthly. View the exact start and expiry dates under Membership Details. When it expires, select Renew Membership on your dashboard.',
-    login: 'Use your registered username and password. If you forgot your password, ask the gym administrator for a new one. Never send your password to the assistant.',
+    login: 'Use your registered username and password. If you forgot your password, select “Forgot your password?” on the login page and the gym administrator will give you a new one. Never send your password to the assistant.',
   };
   let busy = false;
   function bubble(text, who) { const p = document.createElement('p'); p.className = who === 'user' ? 'assistant-message assistant-user' : 'assistant-message'; p.textContent = text; log.append(p); while (log.children.length > 30) log.firstElementChild.remove(); log.scrollTop = log.scrollHeight; }

@@ -1,13 +1,15 @@
 from django.urls import path
 
 from . import views
-from .views import GymLoginView, register
+from .views import GymLoginView, forgot_password, forgot_password_done, register
 
 urlpatterns = [
     path('', views.home, name='home'),
     path('assistant/status/', views.assistant_status, name='assistant_status'),
     path('receipt/<int:payment_id>/', views.receipt_download, name='receipt_download'),
     path('register/', register, name='register'),
+    path('forgot-password/', forgot_password, name='forgot_password'),
+    path('forgot-password/sent/', forgot_password_done, name='forgot_password_done'),
     path('login/', GymLoginView.as_view(), name='login'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path(

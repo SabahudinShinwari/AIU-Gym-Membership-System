@@ -12,6 +12,7 @@ urlpatterns = [
     path('students/<int:user_id>/', views.student, name='manage_student'),
     path('students/<int:user_id>/delete/', views.student_delete, name='manage_student_delete'),
     path('accounts/<int:user_id>/new-password/', views.account_password, name='manage_account_password'),
+    path('accounts/<int:user_id>/remove-request/', views.password_request_remove, name='manage_password_request_remove'),
     path('accounts/<int:user_id>/block/', views.account_toggle, name='manage_account_toggle'),
     path('memberships/', views.memberships, name='manage_memberships'),
     path('memberships/<int:membership_id>/<str:action>/', views.membership_action, name='manage_membership_action'),

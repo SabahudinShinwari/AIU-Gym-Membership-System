@@ -1661,3 +1661,11 @@ html[data-theme="dark"] .home-step-final { background: #173b31; border-color: #4
     .manage-table td:last-child { text-align: left; padding-top: 8px; }
     .manage-activity li { align-items: flex-start; flex-direction: column; gap: 3px; }
 }
+
+/* AIU Gym 4.1 - forgot password requests */
+.manage-todo .manage-choices { flex: 0 0 auto; }
+.manage-todo button span { color: inherit; }
+@media (max-width: 760px) {
+    .manage-todo li:has(.manage-choices) { align-items: flex-start; flex-direction: column; gap: 8px; }
+}
+.forgot-form .helptext { display: block; margin-top: 9px; }
